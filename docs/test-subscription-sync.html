@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscription Sync Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0e1a;
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .controls {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #1a1f2e;
+            border-radius: 8px;
+        }
+        .btn {
+            padding: 8px 16px;
+            margin: 4px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn.subscribe {
+            background: #238636;
+            color: white;
+        }
+        .btn.unsubscribe {
+            background: #f85149;
+            color: white;
+        }
+        .btn.sync {
+            background: #ffa657;
+            color: white;
+        }
+        .status {
+            background: #2a3441;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .signals {
+            background: #1a1f2e;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .signal {
+            background: #21262d;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 4px solid #00d4aa;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Subscription Sync Test</h1>
+        <p>This tests the subscription synchronization and signal filtering</p>
+        
+        <div class="controls">
+            <h3>Individual Controls</h3>
+            <button class="btn subscribe" onclick="subscribe('AAPL')">Subscribe AAPL</button>
+            <button class="btn subscribe" onclick="subscribe('TSLA')">Subscribe TSLA</button>
+            <button class="btn subscribe" onclick="subscribe('NVDA')">Subscribe NVDA</button>
+            <button class="btn unsubscribe" onclick="unsubscribe('AAPL')">Unsubscribe AAPL</button>
+            <button class="btn unsubscribe" onclick="unsubscribe('TSLA')">Unsubscribe TSLA</button>
+            <button class="btn unsubscribe" onclick="unsubscribe('NVDA')">Unsubscribe NVDA</button>
+            
+            <h3>Sync Controls (Simulates FocusStockSelector)</h3>
+            <button class="btn sync" onclick="syncSubscriptions(['AAPL', 'TSLA'])">Sync: AAPL, TSLA</button>
+            <button class="btn sync" onclick="syncSubscriptions(['NVDA', 'MSFT'])">Sync: NVDA, MSFT</button>
+            <button class="btn sync" onclick="syncSubscriptions(['GOOGL'])">Sync: GOOGL only</button>
+            <button class="btn sync" onclick="syncSubscriptions([])">Sync: None</button>
+        </div>
+        
+        <div class="status">
+            <strong>Connection:</strong> <span id="connectionStatus">Disconnected</span><br>
+            <strong>Subscribed:</strong> <span id="subscribedSymbols">None</span><br>
+            <strong>Signals Received:</strong> <span id="signalCount">0</span><br>
+            <strong>Signals Displayed:</strong> <span id="displayedCount">0</span>
+        </div>
+        
+        <div class="signals">
+            <h3>Live Signals (Filtered by Subscriptions)</h3>
+            <div id="signalsList">
+                <div style="text-align: center; color: #8b949e; padding: 20px;">
+                    No signals yet. Connect and subscribe to stocks to see signals.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let subscribedSymbols = new Set();
+        let allSignals = [];
+        let signalCount = 0;
+        
+        const connectionStatusEl = document.getElementById('connectionStatus');
+        const subscribedSymbolsEl = document.getElementById('subscribedSymbols');
+        const signalCountEl = document.getElementById('signalCount');
+        const displayedCountEl = document.getElementById('displayedCount');
+        const signalsListEl = document.getElementById('signalsList');
+        
+        function updateStatus() {
+            subscribedSymbolsEl.textContent = subscribedSymbols.size > 0 ? 
+                Array.from(subscribedSymbols).join(', ') : 'None';
+            signalCountEl.textContent = allSignals.length;
+            
+            // Filter signals by subscribed symbols
+            const filteredSignals = allSignals.filter(signal => subscribedSymbols.has(signal.symbol));
+            displayedCountEl.textContent = filteredSignals.length;
+            
+            // Update display
+            if (filteredSignals.length === 0) {
+                signalsListEl.innerHTML = `
+                    <div style="text-align: center; color: #8b949e; padding: 20px;">
+                        ${subscribedSymbols.size === 0 ? 
+                            'No subscriptions. Subscribe to stocks to see signals.' :
+                            'No signals for subscribed stocks yet.'
+                        }
+                    </div>
+                `;
+            } else {
+                signalsListEl.innerHTML = filteredSignals.slice(-10).reverse().map(signal => `
+                    <div class="signal">
+                        <strong>${signal.symbol}</strong> - ${signal.recommendation} (${Math.round(signal.confidence * 100)}%)
+                        <br><small>${signal.reasoning}</small>
+                        <br><small>${new Date(signal.timestamp).toLocaleTimeString()}</small>
+                    </div>
+                `).join('');
+            }
+        }
+        
+        function connect() {
+            if (ws && ws.readyState === WebSocket.OPEN) return;
+            
+            connectionStatusEl.textContent = 'Connecting...';
+            ws = new WebSocket('ws://localhost:8080');
+            
+            ws.onopen = function() {
+                connectionStatusEl.textContent = 'Connected';
+                console.log('Connected to WebSocket');
+                
+                // Resubscribe to all symbols
+                subscribedSymbols.forEach(symbol => {
+                    ws.send(JSON.stringify({ type: 'subscribe', symbol }));
+                });
+            };
+            
+            ws.onmessage = function(event) {
+                try {
+                    const message = JSON.parse(event.data);
+                    if (message.type === 'signal') {
+                        signalCount++;
+                        allSignals.push(message.data);
+                        console.log('Received signal:', message.data);
+                        updateStatus();
+                    }
+                } catch (error) {
+                    console.error('Error parsing message:', error);
+                }
+            };
+            
+            ws.onclose = function() {
+                connectionStatusEl.textContent = 'Disconnected';
+                console.log('Disconnected from WebSocket');
+            };
+            
+            ws.onerror = function(error) {
+                connectionStatusEl.textContent = 'Connection Error';
+                console.error('WebSocket error:', error);
+            };
+        }
+        
+        function subscribe(symbol) {
+            subscribedSymbols.add(symbol);
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'subscribe', symbol }));
+            }
+            updateStatus();
+            console.log(`Subscribed to ${symbol}`);
+        }
+        
+        function unsubscribe(symbol) {
+            subscribedSymbols.delete(symbol);
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ type: 'unsubscribe', symbol }));
+            }
+            // Remove signals for unsubscribed symbol
+            allSignals = allSignals.filter(signal => signal.symbol !== symbol);
+            updateStatus();
+            console.log(`Unsubscribed from ${symbol}`);
+        }
+        
+        function syncSubscriptions(symbols) {
+            const newSymbolsSet = new Set(symbols);
+            const currentSymbols = new Set(subscribedSymbols);
+            
+            // Unsubscribe from symbols no longer in the list
+            currentSymbols.forEach(symbol => {
+                if (!newSymbolsSet.has(symbol)) {
+                    unsubscribe(symbol);
+                }
+            });
+            
+            // Subscribe to new symbols
+            symbols.forEach(symbol => {
+                if (!currentSymbols.has(symbol)) {
+                    subscribe(symbol);
+                }
+            });
+            
+            console.log(`Synced subscriptions to: ${symbols.join(', ')}`);
+        }
+        
+        // Auto-connect on load
+        connect();
+        updateStatus();
+    </script>
+</body>
+</html>

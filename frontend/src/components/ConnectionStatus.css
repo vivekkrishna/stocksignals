@@ -1,0 +1,67 @@
+.connection-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background-color: #21262d;
+  border-radius: 6px;
+  border: 1px solid #3a4553;
+}
+
+.status-icon {
+  font-size: 0.875rem;
+  font-weight: bold;
+  animation: pulse 2s infinite;
+}
+
+.status-icon.connecting,
+.status-icon.reconnecting {
+  animation: spin 1s linear infinite;
+}
+
+.status-icon.connected {
+  animation: pulse 2s infinite;
+}
+
+.status-icon.disconnected {
+  animation: none;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.status-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.status-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.status-description {
+  font-size: 0.75rem;
+  color: #8b949e;
+}

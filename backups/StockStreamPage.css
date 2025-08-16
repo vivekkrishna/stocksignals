@@ -1,0 +1,163 @@
+.stock-stream-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #0a0e1a;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+.stream-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background-color: #1a1f2e;
+  border-bottom: 1px solid #2a3441;
+  min-height: 100px;
+  gap: 20px;
+}
+
+.stock-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stock-header-row {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+}
+
+.stock-symbol {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #00d4aa;
+  letter-spacing: -0.02em;
+}
+
+.current-price-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+.current-price {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #f0f6fc;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+}
+
+.price-change {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+}
+
+.price-change.positive {
+  color: #00d4aa;
+}
+
+.price-change.negative {
+  color: #f85149;
+}
+
+.stock-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-indicator {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.signal-count {
+  font-size: 14px;
+  color: #8b949e;
+  background-color: #21262d;
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+
+.price-updated {
+  font-size: 12px;
+  color: #8b949e;
+  font-style: italic;
+}
+
+.stream-content {
+  flex: 1;
+  display: flex;
+  min-height: 0; /* Important for flex children to shrink */
+}
+
+.stream-panel {
+  width: 60%;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #2a3441;
+  min-height: 0;
+}
+
+.chat-panel {
+  width: 40%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Responsive design */
+@media (max-width: 1200px) {
+  .stream-content {
+    flex-direction: column;
+  }
+  
+  .stream-panel {
+    width: 100%;
+    height: 60%;
+    border-right: none;
+    border-bottom: 1px solid #2a3441;
+  }
+  
+  .chat-panel {
+    width: 100%;
+    height: 40%;
+  }
+}
+
+@media (max-width: 768px) {
+  .stream-header {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    min-height: auto;
+  }
+  
+  .stock-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .stock-symbol {
+    font-size: 1.5rem;
+  }
+  
+  .current-price {
+    font-size: 1.25rem;
+  }
+  
+  .stock-status {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}

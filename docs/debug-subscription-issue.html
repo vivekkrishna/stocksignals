@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Subscription Issue</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0e1a;
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .panel {
+            background: #1a1f2e;
+            border-radius: 8px;
+            padding: 20px;
+            flex: 1;
+        }
+        .btn {
+            padding: 8px 16px;
+            margin: 4px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn.remove {
+            background: #f85149;
+            color: white;
+        }
+        .btn.add {
+            background: #238636;
+            color: white;
+        }
+        .status {
+            background: #2a3441;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .signals {
+            background: #1a1f2e;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .signal {
+            background: #21262d;
+            margin: 8px 0;
+            padding: 12px;
+            border-radius: 4px;
+            border-left: 4px solid #00d4aa;
+            font-size: 14px;
+        }
+        .log {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 11px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Debug: Subscription Issue Reproduction</h1>
+        <p>This reproduces the exact issue: removing TSLA and NVDA but still seeing their signals</p>
+        
+        <div class="controls">
+            <div class="panel">
+                <h3>1. Initial State (Default: AAPL, TSLA, NVDA)</h3>
+                <button class="btn add" onclick="setStocks(['AAPL', 'TSLA', 'NVDA'])">Set Default Stocks</button>
+                <div id="currentStocks" class="status">Current: None</div>
+            </div>
+            
+            <div class="panel">
+                <h3>2. Remove TSLA and NVDA (Keep only AAPL)</h3>
+                <button class="btn remove" onclick="setStocks(['AAPL'])">Remove TSLA & NVDA</button>
+                <button class="btn add" onclick="setStocks(['AAPL', 'MSFT'])">Switch to AAPL & MSFT</button>
+            </div>
+        </div>
+        
+        <div class="status">
+            <strong>Connection:</strong> <span id="connectionStatus">Disconnected</span><br>
+            <strong>Subscribed Symbols:</strong> <span id="subscribedSymbols">None</span><br>
+            <strong>Total Signals Received:</strong> <span id="totalSignals">0</span><br>
+            <strong>Filtered Signals Displayed:</strong> <span id="filteredSignals">0</span>
+        </div>
+        
+        <div class="controls">
+            <div class="panel">
+                <h3>Live Signals (Should only show subscribed stocks)</h3>
+                <div id="signalsList" class="signals">
+                    <div style="text-align: center; color: #8b949e; padding: 20px;">
+                        No signals yet. Set stocks and wait for signals.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h3>Debug Log</h3>
+                <div id="debugLog" class="log">Waiting for actions...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let subscribedSymbols = new Set();
+        let allSignals = [];
+        let filteredSignals = [];
+        
+        const connectionStatusEl = document.getElementById('connectionStatus');
+        const subscribedSymbolsEl = document.getElementById('subscribedSymbols');
+        const totalSignalsEl = document.getElementById('totalSignals');
+        const filteredSignalsEl = document.getElementById('filteredSignals');
+        const signalsListEl = document.getElementById('signalsList');
+        const currentStocksEl = document.getElementById('currentStocks');
+        const debugLogEl = document.getElementById('debugLog');
+        
+        function log(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            debugLogEl.textContent += `[${timestamp}] ${message}\n`;
+            debugLogEl.scrollTop = debugLogEl.scrollHeight;
+            console.log(message);
+        }
+        
+        function updateDisplay() {
+            subscribedSymbolsEl.textContent = subscribedSymbols.size > 0 ? 
+                Array.from(subscribedSymbols).join(', ') : 'None';
+            totalSignalsEl.textContent = allSignals.length;
+            
+            // Filter signals by subscribed symbols (this is what the React app should do)
+            filteredSignals = allSignals.filter(signal => subscribedSymbols.has(signal.symbol));
+            filteredSignalsEl.textContent = filteredSignals.length;
+            
+            currentStocksEl.textContent = `Current: ${Array.from(subscribedSymbols).join(', ') || 'None'}`;
+            
+            // Update display
+            if (filteredSignals.length === 0) {
+                signalsListEl.innerHTML = `
+                    <div style="text-align: center; color: #8b949e; padding: 20px;">
+                        ${subscribedSymbols.size === 0 ? 
+                            'No subscriptions. Set stocks to see signals.' :
+                            'No signals for subscribed stocks yet.'
+                        }
+                    </div>
+                `;
+            } else {
+                signalsListEl.innerHTML = filteredSignals.slice(-10).reverse().map(signal => `
+                    <div class="signal">
+                        <strong>${signal.symbol}</strong> - ${signal.recommendation} (${Math.round(signal.confidence * 100)}%)
+                        <br><small>${signal.reasoning}</small>
+                        <br><small>${new Date(signal.timestamp).toLocaleTimeString()}</small>
+                    </div>
+                `).join('');
+            }
+            
+            log(`📊 Display updated: ${allSignals.length} total, ${filteredSignals.length} filtered`);
+        }
+        
+        function connect() {
+            if (ws && ws.readyState === WebSocket.OPEN) return;
+            
+            connectionStatusEl.textContent = 'Connecting...';
+            log('🔌 Connecting to WebSocket...');
+            ws = new WebSocket('ws://localhost:8080');
+            
+            ws.onopen = function() {
+                connectionStatusEl.textContent = 'Connected';
+                log('✅ Connected to WebSocket');
+                
+                // Resubscribe to all symbols
+                subscribedSymbols.forEach(symbol => {
+                    ws.send(JSON.stringify({ type: 'subscribe', symbol }));
+                    log(`📡 Resubscribed to ${symbol}`);
+                });
+            };
+            
+            ws.onmessage = function(event) {
+                try {
+                    const message = JSON.parse(event.data);
+                    if (message.type === 'signal') {
+                        allSignals.push(message.data);
+                        log(`📨 Received signal: ${message.data.symbol} ${message.data.recommendation}`);
+                        
+                        // Check if this signal should be displayed
+                        if (subscribedSymbols.has(message.data.symbol)) {
+                            log(`✅ Signal for ${message.data.symbol} - SHOULD BE DISPLAYED`);
+                        } else {
+                            log(`❌ Signal for ${message.data.symbol} - SHOULD BE FILTERED OUT`);
+                        }
+                        
+                        updateDisplay();
+                    }
+                } catch (error) {
+                    log(`❌ Error parsing message: ${error}`);
+                }
+            };
+            
+            ws.onclose = function() {
+                connectionStatusEl.textContent = 'Disconnected';
+                log('🔌 Disconnected from WebSocket');
+            };
+            
+            ws.onerror = function(error) {
+                connectionStatusEl.textContent = 'Connection Error';
+                log(`❌ WebSocket error: ${error}`);
+            };
+        }
+        
+        function setStocks(stocks) {
+            log(`🔄 Setting stocks to: [${stocks.join(', ')}]`);
+            
+            const newSymbolsSet = new Set(stocks);
+            const currentSymbols = new Set(subscribedSymbols);
+            
+            // Unsubscribe from symbols no longer in the list
+            currentSymbols.forEach(symbol => {
+                if (!newSymbolsSet.has(symbol)) {
+                    log(`❌ Unsubscribing from ${symbol}`);
+                    subscribedSymbols.delete(symbol);
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({ type: 'unsubscribe', symbol }));
+                    }
+                }
+            });
+            
+            // Subscribe to new symbols
+            stocks.forEach(symbol => {
+                if (!currentSymbols.has(symbol)) {
+                    log(`✅ Subscribing to ${symbol}`);
+                    subscribedSymbols.add(symbol);
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({ type: 'subscribe', symbol }));
+                    }
+                }
+            });
+            
+            // Remove signals for unsubscribed symbols
+            const beforeCount = allSignals.length;
+            allSignals = allSignals.filter(signal => newSymbolsSet.has(signal.symbol));
+            const afterCount = allSignals.length;
+            
+            if (beforeCount !== afterCount) {
+                log(`🗑️ Removed ${beforeCount - afterCount} signals for unsubscribed stocks`);
+            }
+            
+            updateDisplay();
+        }
+        
+        // Auto-connect on load
+        connect();
+        updateDisplay();
+        
+        // Set default stocks after connection
+        setTimeout(() => {
+            setStocks(['AAPL', 'TSLA', 'NVDA']);
+        }, 1000);
+    </script>
+</body>
+</html>

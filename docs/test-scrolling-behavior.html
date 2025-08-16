@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrolling Behavior Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0e1a;
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .signals-container {
+            height: 400px;
+            overflow-y: auto;
+            background: #1a1f2e;
+            border-radius: 8px;
+            padding: 20px;
+            scroll-behavior: smooth;
+        }
+        .signal {
+            background: #21262d;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #656d76;
+        }
+        .signal.newest {
+            border-left: 4px solid #00d4aa;
+            box-shadow: 0 2px 8px rgba(0, 212, 170, 0.1);
+        }
+        .signal:nth-child(n+6) {
+            opacity: 0.8;
+        }
+        .signal:nth-child(n+11) {
+            opacity: 0.6;
+        }
+        .controls {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            background: #238636;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .status {
+            text-align: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: #2a3441;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Live Stream Scrolling Test</h1>
+        <p>This tests the "latest signal on top" scrolling behavior</p>
+        
+        <div class="controls">
+            <button class="btn" onclick="addSignal()">Add New Signal</button>
+            <button class="btn" onclick="addMultipleSignals()">Add 5 Signals</button>
+            <button class="btn" onclick="clearSignals()">Clear All</button>
+        </div>
+        
+        <div class="status">
+            <strong>Signals: <span id="signalCount">0</span></strong> | 
+            Latest signal should appear at the top and be fully visible
+        </div>
+        
+        <div id="signalsContainer" class="signals-container">
+            <div style="text-align: center; color: #8b949e; padding: 40px;">
+                No signals yet. Click "Add New Signal" to test scrolling behavior.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let signalCount = 0;
+        const container = document.getElementById('signalsContainer');
+        const countEl = document.getElementById('signalCount');
+        
+        const symbols = ['AAPL', 'TSLA', 'NVDA', 'MSFT', 'GOOGL', 'AMZN', 'META'];
+        const recommendations = ['BUY', 'SELL', 'HOLD'];
+        
+        function addSignal() {
+            signalCount++;
+            
+            const symbol = symbols[Math.floor(Math.random() * symbols.length)];
+            const recommendation = recommendations[Math.floor(Math.random() * recommendations.length)];
+            const confidence = Math.floor(Math.random() * 40 + 60); // 60-100%
+            const time = new Date().toLocaleTimeString();
+            
+            // Remove empty state if it exists
+            if (container.children.length === 1 && container.children[0].style.textAlign === 'center') {
+                container.innerHTML = '';
+            }
+            
+            // Remove 'newest' class from previous newest signal
+            const previousNewest = container.querySelector('.newest');
+            if (previousNewest) {
+                previousNewest.classList.remove('newest');
+            }
+            
+            // Create new signal element
+            const signalEl = document.createElement('div');
+            signalEl.className = 'signal newest';
+            signalEl.innerHTML = `
+                <strong>${symbol}</strong> - ${recommendation} (${confidence}%)
+                <br><small>Signal #${signalCount} - ${time}</small>
+                <br><small>Technical analysis indicates strong momentum</small>
+            `;
+            
+            // Insert at the beginning (top) of the container
+            container.insertBefore(signalEl, container.firstChild);
+            
+            // Auto-scroll to top to show the newest signal
+            container.scrollTop = 0;
+            
+            // Update counter
+            countEl.textContent = signalCount;
+            
+            console.log(`Added signal #${signalCount} - ${symbol} ${recommendation}`);
+        }
+        
+        function addMultipleSignals() {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => addSignal(), i * 500); // Add one every 500ms
+            }
+        }
+        
+        function clearSignals() {
+            signalCount = 0;
+            countEl.textContent = '0';
+            container.innerHTML = `
+                <div style="text-align: center; color: #8b949e; padding: 40px;">
+                    No signals yet. Click "Add New Signal" to test scrolling behavior.
+                </div>
+            `;
+        }
+        
+        // Add some initial signals for testing
+        setTimeout(() => {
+            addSignal();
+            setTimeout(() => addSignal(), 1000);
+            setTimeout(() => addSignal(), 2000);
+        }, 1000);
+    </script>
+</body>
+</html>

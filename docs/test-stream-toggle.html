@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Toggle Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0e1a;
+            color: white;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .controls {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #1a1f2e;
+            border-radius: 8px;
+        }
+        .toggle-btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .toggle-btn.active {
+            background: #238636;
+            color: white;
+        }
+        .toggle-btn.inactive {
+            background: #656d76;
+            color: white;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .connected { background: #238636; }
+        .disconnected { background: #f85149; }
+        .paused { background: #ffa657; }
+        .signals {
+            background: #1a1f2e;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .signal {
+            background: #21262d;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #00d4aa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Stream Toggle Test</h1>
+        
+        <div class="controls">
+            <h3>Connection Controls</h3>
+            <button id="connectBtn" class="toggle-btn">Connect</button>
+            <button id="disconnectBtn" class="toggle-btn">Disconnect</button>
+            
+            <h3>Stream Controls</h3>
+            <button id="streamToggle" class="toggle-btn active">Stream: ON</button>
+            
+            <h3>Stock Subscription</h3>
+            <input type="text" id="stockInput" placeholder="Enter stock symbol (e.g., AAPL)" value="AAPL">
+            <button id="subscribeBtn" class="toggle-btn">Subscribe</button>
+        </div>
+        
+        <div id="status" class="status disconnected">Disconnected</div>
+        
+        <div class="signals">
+            <h3>Signals (Stream Active: <span id="streamStatus">ON</span>)</h3>
+            <div id="signalsList"></div>
+        </div>
+    </div>
+
+    <script>
+        let ws = null;
+        let isStreamActive = true;
+        let receivedSignals = [];
+        
+        const statusEl = document.getElementById('status');
+        const signalsListEl = document.getElementById('signalsList');
+        const streamToggleBtn = document.getElementById('streamToggle');
+        const streamStatusEl = document.getElementById('streamStatus');
+        const connectBtn = document.getElementById('connectBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        const subscribeBtn = document.getElementById('subscribeBtn');
+        const stockInput = document.getElementById('stockInput');
+        
+        function updateStatus(status, message) {
+            statusEl.className = `status ${status}`;
+            statusEl.textContent = message;
+        }
+        
+        function addSignal(signal) {
+            // Always store the signal
+            receivedSignals.push(signal);
+            
+            // Only display if stream is active
+            if (isStreamActive) {
+                const signalEl = document.createElement('div');
+                signalEl.className = 'signal';
+                signalEl.innerHTML = `
+                    <strong>${signal.symbol}</strong> - ${signal.recommendation} (${Math.round(signal.confidence * 100)}%)
+                    <br><small>${signal.reasoning}</small>
+                    <br><small>${new Date(signal.timestamp).toLocaleTimeString()}</small>
+                `;
+                signalsListEl.appendChild(signalEl);
+                signalsListEl.scrollTop = signalsListEl.scrollHeight;
+            }
+        }
+        
+        function toggleStream() {
+            isStreamActive = !isStreamActive;
+            streamToggleBtn.textContent = `Stream: ${isStreamActive ? 'ON' : 'OFF'}`;
+            streamToggleBtn.className = `toggle-btn ${isStreamActive ? 'active' : 'inactive'}`;
+            streamStatusEl.textContent = isStreamActive ? 'ON' : 'OFF';
+            
+            if (isStreamActive) {
+                // When turning stream back on, show recent signals
+                signalsListEl.innerHTML = '';
+                receivedSignals.slice(-5).forEach(signal => {
+                    const signalEl = document.createElement('div');
+                    signalEl.className = 'signal';
+                    signalEl.innerHTML = `
+                        <strong>${signal.symbol}</strong> - ${signal.recommendation} (${Math.round(signal.confidence * 100)}%)
+                        <br><small>${signal.reasoning}</small>
+                        <br><small>${new Date(signal.timestamp).toLocaleTimeString()}</small>
+                    `;
+                    signalsListEl.appendChild(signalEl);
+                });
+                updateStatus('connected', 'Connected - Stream Active');
+            } else {
+                updateStatus('paused', 'Connected - Stream Paused');
+            }
+        }
+        
+        function connect() {
+            if (ws && ws.readyState === WebSocket.OPEN) return;
+            
+            updateStatus('connecting', 'Connecting...');
+            ws = new WebSocket('ws://localhost:8080');
+            
+            ws.onopen = function() {
+                updateStatus(isStreamActive ? 'connected' : 'paused', 
+                           isStreamActive ? 'Connected - Stream Active' : 'Connected - Stream Paused');
+                console.log('Connected to WebSocket');
+            };
+            
+            ws.onmessage = function(event) {
+                try {
+                    const message = JSON.parse(event.data);
+                    if (message.type === 'signal') {
+                        console.log('Received signal:', message.data);
+                        addSignal(message.data);
+                    }
+                } catch (error) {
+                    console.error('Error parsing message:', error);
+                }
+            };
+            
+            ws.onclose = function() {
+                updateStatus('disconnected', 'Disconnected');
+                console.log('Disconnected from WebSocket');
+            };
+            
+            ws.onerror = function(error) {
+                updateStatus('disconnected', 'Connection Error');
+                console.error('WebSocket error:', error);
+            };
+        }
+        
+        function disconnect() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+        }
+        
+        function subscribe() {
+            const symbol = stockInput.value.trim().toUpperCase();
+            if (ws && ws.readyState === WebSocket.OPEN && symbol) {
+                ws.send(JSON.stringify({
+                    type: 'subscribe',
+                    symbol: symbol
+                }));
+                console.log(`Subscribed to ${symbol}`);
+            }
+        }
+        
+        // Event listeners
+        streamToggleBtn.addEventListener('click', toggleStream);
+        connectBtn.addEventListener('click', connect);
+        disconnectBtn.addEventListener('click', disconnect);
+        subscribeBtn.addEventListener('click', subscribe);
+        
+        stockInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                subscribe();
+            }
+        });
+        
+        // Auto-connect on load
+        connect();
+    </script>
+</body>
+</html>

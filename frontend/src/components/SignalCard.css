@@ -1,0 +1,161 @@
+.signal-card {
+  width: 100%;
+  background-color: #21262d;
+  border: 1px solid #3a4553;
+  border-radius: 8px;
+  padding: 1rem;
+  transition: all 0.2s ease;
+  animation: slideIn 0.3s ease-out;
+  box-sizing: border-box;
+}
+
+.signal-card:hover {
+  border-color: #4a5563;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.signal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+  width: 100%;
+  gap: 1rem;
+}
+
+.signal-symbol-section {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.signal-symbol {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #2a3441;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+}
+
+.signal-recommendation {
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.signal-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.signal-confidence {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.signal-timestamp {
+  font-size: 0.75rem;
+  color: #8b949e;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+}
+
+.signal-reasoning {
+  margin-bottom: 0.75rem;
+  width: 100%;
+}
+
+.signal-reasoning p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #c9d1d9;
+}
+
+.signal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 1rem;
+}
+
+.signal-indicators {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.signal-type {
+  font-size: 0.75rem;
+  color: #00d4aa;
+  background-color: rgba(0, 212, 170, 0.1);
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.signal-source-link {
+  font-size: 0.75rem;
+  color: #58a6ff;
+  text-decoration: none;
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  background-color: rgba(88, 166, 255, 0.1);
+  border: 1px solid rgba(88, 166, 255, 0.2);
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  font-weight: 500;
+}
+
+.signal-source-link:hover {
+  color: #79c0ff;
+  background-color: rgba(88, 166, 255, 0.15);
+  border-color: rgba(88, 166, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+/* Recommendation-specific styling */
+.signal-card[data-recommendation="BUY"] {
+  border-left: 3px solid #00d4aa;
+}
+
+.signal-card[data-recommendation="SELL"] {
+  border-left: 3px solid #f85149;
+}
+
+.signal-card[data-recommendation="HOLD"] {
+  border-left: 3px solid #ffa657;
+}
+
+/* Confidence-based opacity */
+.signal-card[data-confidence="high"] {
+  opacity: 1;
+}
+
+.signal-card[data-confidence="medium"] {
+  opacity: 0.9;
+}
+
+.signal-card[data-confidence="low"] {
+  opacity: 0.8;
+}

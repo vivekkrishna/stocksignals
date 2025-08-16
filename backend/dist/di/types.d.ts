@@ -1,0 +1,18 @@
+export declare const TYPES: {
+    readonly DataSource: symbol;
+    readonly WebSocketServer: symbol;
+    readonly SignalService: symbol;
+    readonly ConnectionStrategy: symbol;
+    readonly WebSocketStrategy: symbol;
+    readonly SSEStrategy: symbol;
+    readonly HttpStrategy: symbol;
+    readonly DataSourceFactory: symbol;
+    readonly DataSourceConfig: symbol;
+    readonly WebSocketServerConfig: symbol;
+    readonly ConnectionManager: symbol;
+    readonly FocusStockManager: symbol;
+    readonly HealthMonitor: symbol;
+    readonly MetricsCollector: symbol;
+};
+export type DITypes = typeof TYPES;
+//# sourceMappingURL=types.d.ts.map

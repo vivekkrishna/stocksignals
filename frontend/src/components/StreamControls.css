@@ -1,0 +1,137 @@
+.stream-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.control-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 120px;
+  justify-content: center;
+}
+
+.control-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.stream-toggle.active {
+  background: #238636;
+  color: white;
+}
+
+.stream-toggle.active:hover:not(:disabled) {
+  background: #2ea043;
+}
+
+.stream-toggle.inactive {
+  background: #656d76;
+  color: white;
+}
+
+.stream-toggle.inactive:hover:not(:disabled) {
+  background: #768390;
+}
+
+.clear-btn {
+  background: #f85149;
+  color: white;
+}
+
+.clear-btn:hover:not(:disabled) {
+  background: #ff6b63;
+}
+
+.toggle-icon,
+.btn-icon {
+  font-size: 16px;
+}
+
+.toggle-text,
+.btn-text {
+  font-size: 13px;
+}
+
+.connection-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #21262d;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+}
+
+.connection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+}
+
+.connection-dot.connected {
+  background: #00d4aa;
+  box-shadow: 0 0 6px rgba(0, 212, 170, 0.4);
+}
+
+.connection-dot.connecting,
+.connection-dot.reconnecting {
+  background: #ffa657;
+  animation: pulse 1.5s infinite;
+}
+
+.connection-dot.disconnected {
+  background: #f85149;
+}
+
+.connection-text {
+  font-size: 12px;
+  color: #f0f6fc;
+  font-weight: 500;
+  min-width: 80px;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .stream-controls {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  
+  .control-btn {
+    min-width: 100px;
+    padding: 8px 12px;
+  }
+  
+  .toggle-text,
+  .btn-text {
+    display: none;
+  }
+  
+  .connection-indicator {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+}

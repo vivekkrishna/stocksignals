@@ -1,0 +1,281 @@
+.signal-card {
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #21262d;
+  border: 1px solid #3a4553;
+  border-radius: 8px;
+  padding: 1rem;
+  transition: all 0.2s ease;
+  animation: slideIn 0.3s ease-out;
+}
+
+.signal-card:hover {
+  border-color: #4a5563;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.signal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.signal-symbol-section {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.signal-symbol {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: #2a3441;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+}
+
+.signal-recommendation {
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.signal-price-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+  background-color: rgba(33, 38, 45, 0.5);
+  padding: 0.5rem;
+  border-radius: 6px;
+  border: 1px solid #30363d;
+}
+
+.price-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  align-items: center;
+}
+
+.price-label {
+  font-size: 0.625rem;
+  color: #8b949e;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.signal-price {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f0f6fc;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+}
+
+
+
+.signal-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.signal-confidence {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.signal-timestamp {
+  font-size: 0.75rem;
+  color: #8b949e;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+}
+
+
+
+.signal-reasoning {
+  margin-bottom: 0.75rem;
+}
+
+.signal-reasoning p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #c9d1d9;
+}
+
+.efficacy-note {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  color: #8b949e;
+  font-style: italic;
+  padding: 0.375rem 0.5rem;
+  background-color: rgba(31, 111, 235, 0.1);
+  border-left: 2px solid #1f6feb;
+  border-radius: 0 4px 4px 0;
+}
+
+
+
+.signal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.signal-indicators {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.signal-type,
+.signal-source {
+  font-size: 0.75rem;
+  color: #8b949e;
+  background-color: #161b22;
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.signal-type {
+  color: #00d4aa;
+  background-color: rgba(0, 212, 170, 0.1);
+}
+
+.signal-source-section {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.source-label {
+  font-size: 0.75rem;
+  color: #8b949e;
+  font-weight: 500;
+}
+
+.signal-source-link {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  background-color: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #f0f6fc;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.signal-source-link:hover {
+  background-color: #21262d;
+  border-color: #3a4553;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.source-icon {
+  font-size: 0.875rem;
+}
+
+.source-name {
+  color: #f0f6fc;
+  font-weight: 600;
+}
+
+.external-link-icon {
+  font-size: 0.625rem;
+  color: #8b949e;
+  opacity: 0.7;
+}
+
+.signal-source-link:hover .external-link-icon {
+  opacity: 1;
+  color: #1f6feb;
+}
+
+/* Recommendation-specific styling */
+.signal-card[data-recommendation="BUY"] {
+  border-left: 3px solid #00d4aa;
+}
+
+.signal-card[data-recommendation="SELL"] {
+  border-left: 3px solid #f85149;
+}
+
+.signal-card[data-recommendation="HOLD"] {
+  border-left: 3px solid #ffa657;
+}
+
+/* Confidence-based opacity */
+.signal-card[data-confidence="high"] {
+  opacity: 1;
+}
+
+.signal-card[data-confidence="medium"] {
+  opacity: 0.9;
+}
+
+.signal-card[data-confidence="low"] {
+  opacity: 0.8;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .signal-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  
+  .signal-symbol-section {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .signal-price-section {
+    width: 100%;
+  }
+  
+
+  
+  .signal-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .signal-source-section {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .signal-source-link {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.4rem;
+  }
+}

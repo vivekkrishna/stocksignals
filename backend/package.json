@@ -1,0 +1,46 @@
+{
+  "name": "@stock-trading-assistant/backend",
+  "version": "1.0.0",
+  "description": "Backend server for Stock Trading Assistant with WebSocket and data sources",
+  "main": "dist/server.js",
+  "scripts": {
+    "start": "node dist/server.js",
+    "start:dev": "../scripts/start-server.sh --mode mock",
+    "start:demo": "../scripts/start-server.sh --mode mock --interval 2000",
+    "start:real": "../scripts/start-server.sh --mode real",
+    "start:fast": "../scripts/start-server.sh --mode mock --interval 1000",
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:unit": "jest unit-tests",
+    "test:integ": "jest integ-tests",
+    "lint": "eslint src/**/*.ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@stock-trading-assistant/common-utils": "file:../common-utils",
+    "inversify": "^6.0.2",
+    "reflect-metadata": "^0.1.13",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.0",
+    "@types/ws": "^8.5.8",
+    "@typescript-eslint/eslint-plugin": "^6.7.0",
+    "@typescript-eslint/parser": "^6.7.0",
+    "eslint": "^8.50.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.2.2"
+  },
+  "keywords": [
+    "stock-trading",
+    "websocket",
+    "backend",
+    "dependency-injection"
+  ],
+  "author": "Stock Trading Assistant Team",
+  "license": "MIT"
+}
