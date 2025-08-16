@@ -6,15 +6,18 @@ import {
   IDataSourceFactory, 
   ISignalService,
   ISignalDataSourceConfig,
-  IWebSocketServerConfig
+  IWebSocketServerConfig,
+  SourceRegistry,
+  MultiSourceStreamManager
 } from '@stock-trading-assistant/common-utils';
 
 // Implementations
-import { MockSignalDataSource } from '../services/data-sources/MockSignalDataSource';
-import { BenzingaSignalDataSource } from '../services/data-sources/BenzingaSignalDataSource';
-import { WebSocketServerImpl } from '../websocket/WebSocketServerImpl';
 import { DataSourceFactory } from '../factories/DataSourceFactory';
 import { SignalService } from '../services/SignalService';
+import { SourceRegistryImpl } from '../services/ingestion/SourceRegistry';
+import { MultiSourceStreamManagerImpl } from '../services/ingestion/MultiSourceStreamManager';
+import { ConfigurationLoader } from '../services/ingestion/ConfigurationLoader';
+import { DataSourceRegistrar } from '../services/ingestion/DataSourceRegistrar';
 
 // Create and configure the DI container
 export function createContainer(): Container {
@@ -57,7 +60,25 @@ export function createContainer(): Container {
     return factory.createWebSocketServer(config);
   }).inSingletonScope();
 
+  // Bind multi-source components
+  container.bind<SourceRegistry>(TYPES.SourceRegistry).to(SourceRegistryImpl).inSingletonScope();
+  container.bind<MultiSourceStreamManager>(TYPES.MultiSourceStreamManager).to(MultiSourceStreamManagerImpl).inSingletonScope();
+  container.bind<ConfigurationLoader>(TYPES.ConfigurationLoader).to(ConfigurationLoader).inSingletonScope();
+  container.bind<DataSourceRegistrar>(TYPES.DataSourceRegistrar).to(DataSourceRegistrar).inSingletonScope();
+
   return container;
+}
+
+/**
+ * Initialize the multi-source system by registering all data source implementations
+ */
+export async function initializeMultiSourceSystem(container: Container): Promise<void> {
+  console.log('🚀 Initializing multi-source system...');
+  
+  const registrar = container.get<DataSourceRegistrar>(TYPES.DataSourceRegistrar);
+  await registrar.registerAllSources();
+  
+  console.log('✅ Multi-source system initialized');
 }
 
 // Export a default container instance

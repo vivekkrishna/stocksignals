@@ -92,8 +92,25 @@
 .stock-description {
   font-size: 0.9rem;
   color: #8b949e;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   line-height: 1.4;
+}
+
+.stock-sources {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.source-badge {
+  font-size: 0.75rem;
+  padding: 2px 6px;
+  background: rgba(31, 111, 235, 0.1);
+  color: #1f6feb;
+  border: 1px solid rgba(31, 111, 235, 0.2);
+  border-radius: 4px;
+  font-weight: 500;
 }
 
 .stock-action {

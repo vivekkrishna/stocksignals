@@ -22,5 +22,10 @@ exports.TYPES = {
     FocusStockManager: Symbol.for('FocusStockManager'),
     HealthMonitor: Symbol.for('HealthMonitor'),
     MetricsCollector: Symbol.for('MetricsCollector'),
+    // Multi-source components
+    SourceRegistry: Symbol.for('SourceRegistry'),
+    MultiSourceStreamManager: Symbol.for('MultiSourceStreamManager'),
+    ConfigurationLoader: Symbol.for('ConfigurationLoader'),
+    DataSourceRegistrar: Symbol.for('DataSourceRegistrar'),
 };
 //# sourceMappingURL=types.js.map

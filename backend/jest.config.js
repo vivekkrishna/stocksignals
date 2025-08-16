@@ -17,5 +17,5 @@ module.exports = {
   ],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcov', 'html'],
-  setupFilesAfterEnv: ['<rootDir>/src/setupTests.ts'],
+  // setupFilesAfterEnv: ['<rootDir>/src/setupTests.ts'],
 };

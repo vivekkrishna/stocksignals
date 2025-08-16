@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+// Load environment variables first
+require("dotenv/config");
 require("reflect-metadata"); // Required for inversify
 const container_1 = require("./di/container");
 const types_1 = require("./di/types");
@@ -13,6 +15,8 @@ async function startServer() {
     console.log(`🔌 WebSocket Port: ${PORT}`);
     console.log(`📡 Data Mode: ${process.env.SIGNAL_DATA_MODE || 'mock'}`);
     try {
+        // Initialize multi-source system
+        await (0, container_1.initializeMultiSourceSystem)(container_1.container);
         // Get the signal service from DI container
         const signalService = container_1.container.get(types_1.TYPES.SignalService);
         // Start the service

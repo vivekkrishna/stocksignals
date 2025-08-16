@@ -20,4 +20,5 @@ __exportStar(require("./Recommendation"), exports);
 __exportStar(require("./StreamEvent"), exports);
 __exportStar(require("./Stock"), exports);
 __exportStar(require("./ChatContext"), exports);
+__exportStar(require("./MultiSourceConfig"), exports);
 //# sourceMappingURL=index.js.map

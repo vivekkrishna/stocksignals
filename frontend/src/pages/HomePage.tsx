@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getStockInfo, DEFAULT_MULTI_SOURCE_CONFIG } from '@stock-trading-assistant/common-utils';
 import './HomePage.css';
 
 interface StockOption {
@@ -7,40 +8,32 @@ interface StockOption {
   name: string;
   description: string;
   color: string;
+  sources: string[];
 }
 
-const FEATURED_STOCKS: StockOption[] = [
-  {
-    symbol: 'BBAI',
-    name: 'BigBear.ai Holdings',
-    description: 'AI and machine learning solutions',
-    color: '#1f6feb'
-  },
-  {
-    symbol: 'UNH',
-    name: 'UnitedHealth Group',
-    description: 'Healthcare and insurance services',
-    color: '#238636'
-  },
-  {
-    symbol: 'AAPL',
-    name: 'Apple Inc.',
-    description: 'Technology and consumer electronics',
-    color: '#f85149'
-  },
-  {
-    symbol: 'TSLA',
-    name: 'Tesla Inc.',
-    description: 'Electric vehicles and clean energy',
-    color: '#ffa657'
-  },
-  {
-    symbol: 'NVDA',
-    name: 'NVIDIA Corporation',
-    description: 'Graphics processing and AI chips',
-    color: '#00d4aa'
-  }
-];
+// Color mapping for different sectors
+const SECTOR_COLORS: Record<string, string> = {
+  'Healthcare': '#238636',
+  'Technology': '#1f6feb', 
+  'Semiconductors': '#ffa657',
+  'Cloud/Data': '#00d4aa',
+  'Unknown': '#6e7681'
+};
+
+// Generate featured stocks from shared configuration
+const generateFeaturedStocks = (): StockOption[] => {
+  const stockInfo = getStockInfo(DEFAULT_MULTI_SOURCE_CONFIG);
+  
+  return stockInfo.map(stock => ({
+    symbol: stock.symbol,
+    name: stock.name,
+    description: `${stock.sector} • ${stock.sources.length} data sources`,
+    color: SECTOR_COLORS[stock.sector] || SECTOR_COLORS['Unknown'],
+    sources: stock.sources
+  }));
+};
+
+const FEATURED_STOCKS = generateFeaturedStocks();
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -84,6 +77,11 @@ export const HomePage: React.FC = () => {
                 <div className="stock-symbol">{stock.symbol}</div>
                 <div className="stock-name">{stock.name}</div>
                 <div className="stock-description">{stock.description}</div>
+                <div className="stock-sources">
+                  {stock.sources.map(source => (
+                    <span key={source} className="source-badge">{source}</span>
+                  ))}
+                </div>
                 <div className="stock-action">
                   View Live Stream →
                 </div>

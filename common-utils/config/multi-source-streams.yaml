@@ -1,0 +1,58 @@
+# Multi-Source Stream Configuration
+# This file defines which data sources to use for each stock
+
+streams:
+  # Healthcare - UnitedHealth Group
+  UNH:
+    sources:
+      - name: benzinga
+      - name: alpha_vantage
+  
+  # Technology - MongoDB
+  MDB:
+    sources:
+      - name: benzinga
+      - name: alpha_vantage
+  
+  # Semiconductors - Marvell Technology
+  MRVL:
+    sources:
+      - name: benzinga
+      - name: alpha_vantage
+  
+  # Cloud/Data - Snowflake
+  SNOW:
+    sources:
+      - name: benzinga
+      - name: alpha_vantage
+
+  # High-activity stocks for testing
+  AAPL:
+    sources:
+      - name: benzinga
+      - name: alpha_vantage
+      
+  TSLA:
+    sources:
+      - name: benzinga
+      - name: alpha_vantage
+      
+  NVDA:
+    sources:
+      - name: benzinga
+      - name: alpha_vantage
+
+# Future expansion will include additional attributes:
+# streams:
+#   AAPL:
+#     sources:
+#       - name: benzinga
+#         type: news
+#         weight: 0.4
+#         enabled: true
+#       - name: alpha_vantage
+#         type: price
+#         weight: 0.3
+#         enabled: true
+#     aggregation_strategy: weighted_confidence
+#     signal_threshold: 0.7

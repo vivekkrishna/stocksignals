@@ -2,10 +2,16 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.container = void 0;
 exports.createContainer = createContainer;
+exports.initializeMultiSourceSystem = initializeMultiSourceSystem;
 const inversify_1 = require("inversify");
 const types_1 = require("./types");
+// Implementations
 const DataSourceFactory_1 = require("../factories/DataSourceFactory");
 const SignalService_1 = require("../services/SignalService");
+const SourceRegistry_1 = require("../services/ingestion/SourceRegistry");
+const MultiSourceStreamManager_1 = require("../services/ingestion/MultiSourceStreamManager");
+const ConfigurationLoader_1 = require("../services/ingestion/ConfigurationLoader");
+const DataSourceRegistrar_1 = require("../services/ingestion/DataSourceRegistrar");
 // Create and configure the DI container
 function createContainer() {
     const container = new inversify_1.Container();
@@ -40,7 +46,21 @@ function createContainer() {
         const config = context.container.get(types_1.TYPES.WebSocketServerConfig);
         return factory.createWebSocketServer(config);
     }).inSingletonScope();
+    // Bind multi-source components
+    container.bind(types_1.TYPES.SourceRegistry).to(SourceRegistry_1.SourceRegistryImpl).inSingletonScope();
+    container.bind(types_1.TYPES.MultiSourceStreamManager).to(MultiSourceStreamManager_1.MultiSourceStreamManagerImpl).inSingletonScope();
+    container.bind(types_1.TYPES.ConfigurationLoader).to(ConfigurationLoader_1.ConfigurationLoader).inSingletonScope();
+    container.bind(types_1.TYPES.DataSourceRegistrar).to(DataSourceRegistrar_1.DataSourceRegistrar).inSingletonScope();
     return container;
+}
+/**
+ * Initialize the multi-source system by registering all data source implementations
+ */
+async function initializeMultiSourceSystem(container) {
+    console.log('🚀 Initializing multi-source system...');
+    const registrar = container.get(types_1.TYPES.DataSourceRegistrar);
+    await registrar.registerAllSources();
+    console.log('✅ Multi-source system initialized');
 }
 // Export a default container instance
 exports.container = createContainer();

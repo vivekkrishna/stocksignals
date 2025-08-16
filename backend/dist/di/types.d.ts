@@ -13,6 +13,10 @@ export declare const TYPES: {
     readonly FocusStockManager: symbol;
     readonly HealthMonitor: symbol;
     readonly MetricsCollector: symbol;
+    readonly SourceRegistry: symbol;
+    readonly MultiSourceStreamManager: symbol;
+    readonly ConfigurationLoader: symbol;
+    readonly DataSourceRegistrar: symbol;
 };
 export type DITypes = typeof TYPES;
 //# sourceMappingURL=types.d.ts.map

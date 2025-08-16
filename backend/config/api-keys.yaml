@@ -1,0 +1,24 @@
+# API Keys Configuration
+# This file contains API keys for different data sources
+# IMPORTANT: This file should be added to .gitignore and never committed to version control
+
+api_keys:
+  benzinga: bz.25IKT3VOOTTGOIER7ZT6HFAUT7B32ZK5
+  alpha_vantage: FWX8HYSTCB156NDP
+  financial_modeling_prep: ${FINANCIAL_MODELING_PREP_API_KEY}
+  seeking_alpha: ${SEEKING_ALPHA_API_KEY}
+  reuters: ${REUTERS_API_KEY}
+
+# Environment-specific configurations
+environments:
+  development:
+    mode: mock
+    fallback_to_mock: true
+  
+  production:
+    mode: real
+    fallback_to_mock: false
+    
+  testing:
+    mode: mock
+    fallback_to_mock: true

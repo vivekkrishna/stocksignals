@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 
+// Load environment variables first
+import 'dotenv/config';
 import 'reflect-metadata'; // Required for inversify
-import { container } from './di/container';
+import { container, initializeMultiSourceSystem } from './di/container';
 import { TYPES } from './di/types';
 import { ISignalService } from '@stock-trading-assistant/common-utils';
 
@@ -16,6 +18,9 @@ async function startServer() {
   console.log(`📡 Data Mode: ${process.env.SIGNAL_DATA_MODE || 'mock'}`);
 
   try {
+    // Initialize multi-source system
+    await initializeMultiSourceSystem(container);
+
     // Get the signal service from DI container
     const signalService = container.get<ISignalService>(TYPES.SignalService);
 

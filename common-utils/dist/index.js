@@ -20,4 +20,8 @@ __exportStar(require("./types/Signal"), exports);
 __exportStar(require("./interfaces/ISignalDataSource"), exports);
 __exportStar(require("./interfaces/IWebSocketServer"), exports);
 __exportStar(require("./interfaces/IServices"), exports);
+__exportStar(require("./interfaces/MultiSourceConfig"), exports);
+__exportStar(require("./interfaces/DataSource"), exports);
+// Configuration
+__exportStar(require("./config"), exports);
 //# sourceMappingURL=index.js.map
