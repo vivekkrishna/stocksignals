@@ -372,7 +372,27 @@ npm test
 
 ### Data Ingestion Service
 
-**Purpose**: Collect real-time market data and news from multiple sources using different ingestion strategies optimized for each data type and API capability.
+**Purpose**: Collect real-time market data and news from multiple sources using different ingestion strategies optimized for each data type and API capability. The system supports configurable multi-source streams where each stock can pull data from multiple sources simultaneously for signal aggregation and validation.
+
+**Multi-Source Configuration Architecture**:
+
+The system uses a configuration-driven approach where each stock can be configured with multiple data sources that operate simultaneously. This enables signal cross-validation, reduces false positives, and provides redundancy.
+
+```yaml
+# config/multi-source-streams.yaml
+streams:
+  AAPL:
+    sources:
+      - name: benzinga
+      - name: seeking_alpha  
+      - name: reuters
+      - name: alpha_vantage
+  TSLA:
+    sources:
+      - name: benzinga
+      - name: financial_modeling_prep
+      - name: alpha_vantage
+```
 
 **Data Ingestion Strategies by Source Type**:
 
@@ -412,12 +432,38 @@ npm test
 - `DataSource` interface for pluggable data providers
 - `DataPoint` standardized data structure
 - `IngestionMetrics` for monitoring and performance tracking
+- `MultiSourceConfig` for configuring source combinations per stock
+- `SourceRegistry` for managing and instantiating configured data sources
+
+**Multi-Source Stream Manager**:
+
+The Multi-Source Stream Manager orchestrates multiple data sources per stock, handling configuration loading, source instantiation, and data aggregation.
+
+```typescript
+interface MultiSourceStreamManager {
+  loadConfiguration(config: MultiSourceConfig): Promise<void>;
+  subscribeToStock(symbol: string): Promise<void>;
+  unsubscribeFromStock(symbol: string): Promise<void>;
+  onAggregatedData(callback: (data: AggregatedDataPoint) => void): void;
+  getSourceHealth(symbol: string): Record<string, HealthStatus>;
+}
+
+interface AggregatedDataPoint {
+  symbol: string;
+  timestamp: Date;
+  type: 'price' | 'news' | 'earnings' | 'guidance';
+  sources: DataPoint[]; // Array of data points from different sources
+  primarySource: string; // Source used for primary signal
+}
+```
 
 **Implementation Details**:
 - Concurrent connection pools for each data source
 - Exponential backoff retry logic with circuit breakers
 - Rate limiting compliance for API quotas
 - Real-time health monitoring and automatic failover
+- Configuration-driven source instantiation and management
+- Per-stock source orchestration with independent health monitoring
 
 ```typescript
 interface DataSource {
@@ -425,6 +471,7 @@ interface DataSource {
   subscribe(symbols: string[]): void;
   onData(callback: (data: DataPoint) => void): void;
   getHealthStatus(): HealthStatus;
+  getName(): string;
 }
 
 interface DataPoint {
@@ -434,6 +481,25 @@ interface DataPoint {
   data: any;
   source: string;
   confidence: number;
+}
+
+interface MultiSourceConfig {
+  streams: Record<string, StockSourceConfig>;
+}
+
+interface StockSourceConfig {
+  sources: SourceConfig[];
+}
+
+interface SourceConfig {
+  name: string;
+  // Future expansion: type, weight, enabled, etc.
+}
+
+interface SourceRegistry {
+  registerSource(name: string, factory: () => DataSource): void;
+  createSource(name: string): DataSource;
+  getAvailableSources(): string[];
 }
 ```
 
@@ -3218,3 +3284,24 @@ const RateLimits = {
   'WebSocket messages': '1000/minute/connection'
 };
 ```
+
+
+
+Streams:
+  UNH
+    Sources
+      Benzinga
+      SeekingAlpha
+      Reuters
+  BBAI
+    Sources
+      Benzinga
+
+
+APIKeys:
+  Beta:
+    Benzinga: key1
+    SeekingAlpha: key2
+  Prod:
+    Benzinga: key1
+    SeekingAlpha: key2

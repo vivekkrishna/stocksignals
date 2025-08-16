@@ -77,6 +77,20 @@ This implementation plan works backwards from the customer experience, ensuring 
   - _Requirements: FR-1, FR-4, FR-13, NFR-1_
   - _Customer Value: Reliable, fast data ingestion supporting 2-3 second news-to-signal pipeline_
 
+- [ ] 5.1 Implement multi-source configuration system
+  - Create MultiSourceConfig interface and YAML configuration loader
+  - Implement SourceRegistry for managing pluggable data source factories
+  - Create MultiSourceStreamManager to orchestrate multiple sources per stock
+  - Add configuration validation and error handling for invalid source names
+  - Implement source health monitoring across all configured sources
+  - **Testing Phase**: Create comprehensive unit tests for all new components
+  - **Integration Testing**: Ensure existing BenzingaDataSource works with new multi-source system
+  - **Regression Testing**: Run full test suite to verify no existing functionality breaks
+  - **End-to-End Testing**: Load config with AAPL → benzinga + alpha_vantage → both sources active
+
+  - _Requirements: FR-1, FR-4, NFR-3_
+  - _Customer Value: Foundation for reliable multi-source data aggregation_
+
 - [x] 6. Implement dual-path scenario cache and signal generation
   - Create configurable scenario cache supporting multiple stocks with earnings/guidance scenarios
   - Implement fast-path signal generation using structured earnings data (<1s for cached scenarios)
@@ -89,6 +103,21 @@ This implementation plan works backwards from the customer experience, ensuring 
   - _Requirements: FR-1, FR-2, FR-13, NFR-1_
   - _Customer Value: Users get instant, intelligent trading signals with clear confidence levels_
 
+- [ ] 6.1 Adapt signal generation for multi-source data aggregation
+  - Update signal generation to handle AggregatedDataPoint from multiple sources
+  - Implement source prioritization logic (primary source selection for fast path)
+  - Add cross-source validation for signal confidence scoring
+  - Create fallback logic when primary source fails but secondary sources are available
+  - Update scenario cache to consider multi-source data patterns
+  - **Testing Phase**: Unit test all signal generation logic with mock multi-source data
+  - **Integration Testing**: Test signal generation with real multi-source data streams
+  - **Regression Testing**: Verify existing single-source signal generation still works
+
+  - **End-to-End Testing**: AAPL data from benzinga + alpha_vantage → aggregated signal with higher confidence
+  - **Failover Testing**: Test signal generation when primary source fails but secondary available
+  - _Requirements: FR-1, FR-2, NFR-3_
+  - _Customer Value: More reliable signals through cross-source validation_
+
 - [x] 7. Build WebSocket gateway for real-time user notifications
   - Create WebSocket server for bidirectional user communication (our system → users)
   - Implement user subscription management for focus stocks (configurable watchlists)
@@ -100,6 +129,21 @@ This implementation plan works backwards from the customer experience, ensuring 
   - _Requirements: FR-1, FR-3, FR-4, NFR-1_
   - _Customer Value: Users receive personalized, real-time trading signals via reliable WebSocket connection_
 
+- [ ] 7.1 Add multi-source health monitoring to WebSocket gateway
+  - Extend WebSocket message types to include source_health_update
+  - Implement per-stock source health broadcasting to users
+  - Add source failover notifications when primary sources go down
+  - Create health dashboard data for frontend display
+  - Update connection_status messages to include multi-source health information
+  - **Testing Phase**: Unit test all new WebSocket message types and health monitoring logic
+  - **Integration Testing**: Test health monitoring with real source failures and recoveries
+  - **Regression Testing**: Ensure existing WebSocket functionality continues to work
+
+  - **End-to-End Testing**: Benzinga source fails → users get notification → system continues with alpha_vantage
+  - **User Experience Testing**: Verify health notifications are clear and actionable
+  - _Requirements: FR-3, NFR-3_
+  - _Customer Value: Users stay informed about data source reliability and system health_
+
 - [x] 8. Create minimal React frontend for focus stock signals
   - Create React app with WebSocket client connection to our signal gateway
   - Build LiveStreamPanel component showing real-time signals for user's focus stocks
@@ -110,6 +154,41 @@ This implementation plan works backwards from the customer experience, ensuring 
   - Write component test: WebSocket signal → UI update → user sees recommendation
   - _Requirements: FR-1, FR-2, FR-4, NFR-1_
   - _Customer Value: Users see instant trading signals for their chosen stocks in clean, responsive interface_
+
+- [ ] 8.2 Add multi-source health visualization to frontend
+  - Create SourceHealthIndicator component showing per-stock source status
+  - Add source health information to existing connection status display
+  - Implement visual indicators for source failover events
+  - Create expandable source health details panel
+  - Add source reliability metrics display (uptime, response time)
+  - Update existing components to handle multi-source health data
+  - **Testing Phase**: Unit test all new React components with mock health data
+  - **Component Testing**: Test component behavior with various health states
+  - **Integration Testing**: Test components with real WebSocket health updates
+  - **Regression Testing**: Ensure existing frontend components continue to work
+  - **User Interface Testing**: Verify health indicators are intuitive and accessible
+  - **End-to-End Testing**: Source health updates → UI shows current status → user sees reliability info
+  - **Cross-Browser Testing**: Verify health visualization works across different browsers
+  - _Requirements: FR-3, NFR-3_
+  - _Customer Value: Users can see which data sources are working and system reliability_
+
+### Integration Tests for Multi-Source Migration
+
+- [ ] 8.3 Create comprehensive integration tests for multi-source system
+  - **Backward Compatibility Testing**: Verify existing single-source behavior continues to work
+  - **Configuration Testing**: Test multi-source configuration loading and validation
+  - **Source Management Testing**: Test source instantiation, registration, and lifecycle
+  - **Signal Generation Testing**: Test signal generation with both single and multiple sources
+  - **WebSocket Gateway Testing**: Test gateway with multi-source health monitoring
+  - **Frontend Integration Testing**: Test all frontend components with multi-source data
+  - **End-to-End Testing**: Config load → Multi-source data → Signal generation → Frontend display
+
+  - **Failover Testing**: Test system behavior when sources fail and recover
+  - **Load Testing**: Test system with multiple concurrent users and multiple sources
+  - **Regression Test Suite**: Comprehensive suite to ensure no existing functionality breaks
+  - **Monitoring Testing**: Verify all metrics and health monitoring work correctly
+  - _Requirements: All existing requirements_
+  - _Customer Value: Ensures system reliability during multi-source migration_
 
 ### Known Issues (Backlog)
 
