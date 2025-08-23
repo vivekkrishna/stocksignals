@@ -27,5 +27,10 @@ exports.TYPES = {
     MultiSourceStreamManager: Symbol.for('MultiSourceStreamManager'),
     ConfigurationLoader: Symbol.for('ConfigurationLoader'),
     DataSourceRegistrar: Symbol.for('DataSourceRegistrar'),
+    // AWS Services
+    CredentialsProvider: Symbol.for('CredentialsProvider'),
+    SecretsService: Symbol.for('SecretsService'),
+    OpenSearchService: Symbol.for('OpenSearchService'),
+    BedrockService: Symbol.for('BedrockService'),
 };
 //# sourceMappingURL=types.js.map

@@ -2,12 +2,16 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { StockStreamPage } from './pages/StockStreamPage';
 import { HomePage } from './pages/HomePage';
-import { getConfiguredStocks, DEFAULT_MULTI_SOURCE_CONFIG } from '@stock-trading-assistant/common-utils';
+import { getConfiguredStocks } from '@stock-trading-assistant/common-utils';
 import './App.css';
 
 const App: React.FC = () => {
-  // Get configured stocks from shared configuration
-  const configuredStocks = getConfiguredStocks(DEFAULT_MULTI_SOURCE_CONFIG);
+  // Get configured stocks from DI system
+  const [configuredStocks, setConfiguredStocks] = React.useState<string[]>([]);
+
+  React.useEffect(() => {
+    getConfiguredStocks().then(setConfiguredStocks);
+  }, []);
 
   return (
     <Router>

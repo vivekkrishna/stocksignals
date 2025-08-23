@@ -1,43 +1,58 @@
 # Multi-Source Stream Configuration
 # This file defines which data sources to use for each stock
+# Single source of truth for stock configuration
 
 streams:
   # Healthcare - UnitedHealth Group
   UNH:
+    name: "UnitedHealth Group"
+    sector: "Healthcare"
     sources:
       - name: benzinga
       - name: alpha_vantage
   
   # Technology - MongoDB
   MDB:
+    name: "MongoDB"
+    sector: "Technology"
     sources:
       - name: benzinga
       - name: alpha_vantage
   
   # Semiconductors - Marvell Technology
   MRVL:
+    name: "Marvell Technology"
+    sector: "Semiconductors"
     sources:
       - name: benzinga
       - name: alpha_vantage
   
   # Cloud/Data - Snowflake
   SNOW:
+    name: "Snowflake"
+    sector: "Cloud/Data"
     sources:
       - name: benzinga
       - name: alpha_vantage
 
   # High-activity stocks for testing
   AAPL:
+    name: "Apple Inc."
+    sector: "Technology"
     sources:
       - name: benzinga
       - name: alpha_vantage
       
   TSLA:
+    name: "Tesla Inc."
+    sector: "Automotive"
     sources:
       - name: benzinga
       - name: alpha_vantage
       
   NVDA:
+    name: "NVIDIA Corporation"
+    sector: "Semiconductors"
     sources:
       - name: benzinga
       - name: alpha_vantage

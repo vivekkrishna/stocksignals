@@ -84,9 +84,14 @@ Understanding our competitive position is crucial for defining requirements that
 
 The Stock Trading Assistant is a real-time financial analysis system designed to **compete in Tier 4 (Advanced Retail)** while **dominating Tier 5 (Standard Retail)** markets. The system provides instant buy/sell recommendations based on the latest market data, news, and sector analysis, delivering **5-50x speed advantage** over existing retail trading platforms.
 
+**Technology Architecture:**
+- **Backend**: Kotlin with Ktor framework for high-performance, low-latency processing
+- **Frontend**: TypeScript with React for responsive user interface
+- **Infrastructure**: TypeScript with AWS CDK for infrastructure as code
+
 The system employs a **dual-path architecture** delivering instant signals within 1 second and comprehensive analysis within 6 seconds, positioning it to capture the massive market opportunity of retail traders currently stuck with 30-300 second response times.
 
-The system leverages AWS-managed services including ElastiCache for sub-millisecond caching, MSK for high-throughput message streaming, and API Gateway WebSocket for real-time user communication. The architecture supports both individual traders (initial target: 10 concurrent users) and scales to enterprise-level usage through AWS managed services.
+The **Kotlin backend** leverages coroutines for async processing and AWS-managed services including ElastiCache for sub-millisecond caching, MSK for high-throughput message streaming, and API Gateway WebSocket for real-time user communication. The architecture supports both individual traders (initial target: 10 concurrent users) and scales to enterprise-level usage through AWS managed services.
 
 ## Functional Requirements
 
@@ -98,10 +103,10 @@ Functional requirements describe **what the system does** - the specific behavio
 
 #### Acceptance Criteria
 
-1. WHEN new market data becomes available THEN the system SHALL provide an instant signal within 1.0 seconds using scenario cache matching (fast path)
-2. WHEN news related to a specific stock is published THEN the system SHALL deliver a fast-path recommendation within 1.0 seconds and comprehensive analysis within 6.0 seconds
-3. WHEN sector-wide news is published THEN the system SHALL provide immediate signals for all relevant stocks within 1.0 seconds and comprehensive analysis within 6.0 seconds  
-4. IF the data source is unavailable THEN the system SHALL switch to backup data sources automatically without affecting response times
+1. WHEN new market data becomes available THEN the Kotlin backend SHALL provide an instant signal within 1.0 seconds using ElastiCache scenario matching with coroutines (fast path)
+2. WHEN news related to a specific stock is published THEN the Kotlin service SHALL deliver a fast-path recommendation within 1.0 seconds and comprehensive analysis within 6.0 seconds using parallel coroutines
+3. WHEN sector-wide news is published THEN the Kotlin service SHALL provide immediate signals for all relevant stocks within 1.0 seconds using concurrent processing and comprehensive analysis within 6.0 seconds  
+4. IF the data source is unavailable THEN the Kotlin service SHALL switch to backup data sources automatically using coroutine-based failover without affecting response times
 
 ### FR-2: Recommendation Generation
 
@@ -109,10 +114,10 @@ Functional requirements describe **what the system does** - the specific behavio
 
 #### Acceptance Criteria
 
-1. WHEN analysis is complete THEN the system SHALL provide a clear recommendation (BUY/SELL/HOLD) with confidence score (0.0-1.0)
-2. WHEN generating recommendations THEN the system SHALL consider news sentiment, technical indicators, and sector trends
-3. WHEN multiple conflicting signals exist THEN the system SHALL provide a weighted recommendation with explanation
-4. IF insufficient data is available THEN the system SHALL indicate "INSUFFICIENT DATA" rather than guessing
+1. WHEN analysis is complete THEN the Kotlin service SHALL provide a clear recommendation using sealed class RecommendationType (BUY/SELL/HOLD) with confidence score (BigDecimal 0.0-1.0)
+2. WHEN generating recommendations THEN the Kotlin service SHALL consider news sentiment, technical indicators, and sector trends using typed data classes and coroutine-based parallel processing
+3. WHEN multiple conflicting signals exist THEN the Kotlin service SHALL provide a weighted recommendation with explanation using algorithmic weighting and structured reasoning
+4. IF insufficient data is available THEN the Kotlin service SHALL return typed InsufficientDataResult rather than guessing
 
 ### FR-3: Real-Time Recommendation Updates
 
@@ -120,10 +125,10 @@ Functional requirements describe **what the system does** - the specific behavio
 
 #### Acceptance Criteria
 
-1. WHEN new earnings reports are released THEN the system SHALL update recommendations within 6 seconds (comprehensive path)
-2. WHEN guidance changes are announced THEN the system SHALL recalculate recommendations immediately using dual-path processing
-3. WHEN sector news affects multiple stocks THEN the system SHALL update all relevant recommendations simultaneously
-4. WHEN recommendation changes occur THEN the system SHALL notify the user via WebSocket with change reasoning
+1. WHEN new earnings reports are released THEN the Kotlin service SHALL update recommendations within 6 seconds using coroutine-based comprehensive path processing
+2. WHEN guidance changes are announced THEN the Kotlin service SHALL recalculate recommendations immediately using dual-path processing with parallel coroutines
+3. WHEN sector news affects multiple stocks THEN the Kotlin service SHALL update all relevant recommendations simultaneously using concurrent coroutine processing
+4. WHEN recommendation changes occur THEN the Kotlin service SHALL notify users via Ktor WebSocket with structured change reasoning using typed data classes
 
 ### FR-4: Multi-Stock Monitoring
 
@@ -131,10 +136,10 @@ Functional requirements describe **what the system does** - the specific behavio
 
 #### Acceptance Criteria
 
-1. WHEN a user adds a stock to their watchlist THEN the system SHALL begin monitoring that stock immediately and store the preference in DynamoDB
-2. WHEN monitoring multiple stocks THEN the system SHALL maintain real-time analysis for all stocks concurrently using focus stock prioritization
-3. WHEN system resources are limited THEN the system SHALL prioritize focus stocks (5-10 high-priority) with dedicated connection pools
-4. IF a stock is removed from the watchlist THEN the system SHALL stop monitoring within 30 seconds and update user preferences
+1. WHEN a user adds a stock to their watchlist THEN the Kotlin service SHALL begin monitoring using coroutine-based data streams and store preferences in DynamoDB using AWS SDK for Kotlin
+2. WHEN monitoring multiple stocks THEN the Kotlin service SHALL maintain real-time analysis using concurrent coroutines for all stocks with focus stock prioritization
+3. WHEN system resources are limited THEN the Kotlin service SHALL prioritize focus stocks (5-10 high-priority) using dedicated coroutine scopes and connection pools
+4. IF a stock is removed from the watchlist THEN the Kotlin service SHALL cancel monitoring coroutines within 30 seconds and update user preferences via AWS SDK
 
 ### FR-5: Recommendation Transparency
 
@@ -142,10 +147,10 @@ Functional requirements describe **what the system does** - the specific behavio
 
 #### Acceptance Criteria
 
-1. WHEN a recommendation is provided THEN the system SHALL include key factors that influenced the decision stored in DocumentDB
-2. WHEN news analysis contributes to recommendations THEN the system SHALL highlight relevant news items and sentiment scores
-3. WHEN technical indicators are used THEN the system SHALL display the specific indicators and their values
-4. WHEN sector analysis affects recommendations THEN the system SHALL explain the sector impact with historical context
+1. WHEN a recommendation is provided THEN the Kotlin service SHALL include key factors using typed RecommendationReasoning data class stored in DocumentDB via AWS SDK
+2. WHEN news analysis contributes to recommendations THEN the Kotlin service SHALL highlight relevant news items using structured NewsAnalysis objects with sentiment scores
+3. WHEN technical indicators are used THEN the Kotlin service SHALL display specific indicators using typed TechnicalIndicator sealed classes with BigDecimal values
+4. WHEN sector analysis affects recommendations THEN the Kotlin service SHALL explain sector impact using SectorAnalysis data class with historical context from DocumentDB
 
 ### FR-6: User Alert Configuration
 
@@ -153,10 +158,10 @@ Functional requirements describe **what the system does** - the specific behavio
 
 #### Acceptance Criteria
 
-1. WHEN setting up alerts THEN the user SHALL be able to define minimum confidence thresholds for recommendations (stored in DynamoDB)
-2. WHEN configuring notifications THEN the user SHALL be able to choose delivery methods (WebSocket, email, push notifications)
-3. WHEN recommendation confidence exceeds threshold THEN the system SHALL send notifications via API Gateway WebSocket
-4. IF WebSocket delivery fails THEN the system SHALL retry using alternative notification methods
+1. WHEN setting up alerts THEN the user SHALL define minimum confidence thresholds using typed AlertConfiguration data class stored in DynamoDB via AWS SDK for Kotlin
+2. WHEN configuring notifications THEN the user SHALL choose delivery methods using NotificationMethod sealed class (WebSocket, email, push notifications)
+3. WHEN recommendation confidence exceeds threshold THEN the Kotlin service SHALL send notifications via Ktor WebSocket client to API Gateway WebSocket
+4. IF WebSocket delivery fails THEN the Kotlin service SHALL retry using coroutine-based exponential backoff with alternative notification methods
 
 ### FR-7: Historical Data Management
 
@@ -164,10 +169,10 @@ Functional requirements describe **what the system does** - the specific behavio
 
 #### Acceptance Criteria
 
-1. WHEN new data is ingested THEN the system SHALL store it in DocumentDB for complex queries and InfluxDB for time-series data
-2. WHEN generating recommendations THEN the system SHALL consider relevant historical patterns and similar past events from stored data
-3. WHEN analyzing news THEN the system SHALL reference how similar news affected stock prices historically using DocumentDB queries
-4. WHEN sector events occur THEN the system SHALL leverage historical sector performance data from InfluxDB for context
+1. WHEN new data is ingested THEN the Kotlin service SHALL store it in DocumentDB using AWS SDK for complex queries and InfluxDB using Kotlin HTTP client for time-series data
+2. WHEN generating recommendations THEN the Kotlin service SHALL consider historical patterns using coroutine-based parallel queries to stored data with typed result classes
+3. WHEN analyzing news THEN the Kotlin service SHALL reference historical news impact using DocumentDB queries with kotlinx.serialization for data mapping
+4. WHEN sector events occur THEN the Kotlin service SHALL leverage historical sector performance from InfluxDB using async HTTP client calls with typed time-series data classes
 
 ### FR-8: Performance Tracking
 
@@ -175,10 +180,10 @@ Functional requirements describe **what the system does** - the specific behavio
 
 #### Acceptance Criteria
 
-1. WHEN recommendations are made THEN the system SHALL record the recommendation with timestamp and reasoning in DocumentDB
-2. WHEN tracking performance THEN the system SHALL calculate accuracy metrics over different time periods using DocumentDB aggregations
-3. WHEN displaying performance THEN the system SHALL show success rates by stock, sector, and recommendation type via WebSocket updates
-4. WHEN performance degrades THEN the system SHALL alert administrators through MSK monitoring topics
+1. WHEN recommendations are made THEN the Kotlin service SHALL record using typed RecommendationRecord data class with LocalDateTime and reasoning in DocumentDB via AWS SDK
+2. WHEN tracking performance THEN the Kotlin service SHALL calculate accuracy metrics using coroutine-based DocumentDB aggregations with typed PerformanceMetrics results
+3. WHEN displaying performance THEN the Kotlin service SHALL show success rates using typed PerformanceReport data class via Ktor WebSocket updates
+4. WHEN performance degrades THEN the Kotlin service SHALL alert administrators using MSK producer with structured AlertMessage data class
 
 ### FR-9: Interactive Chat Interface
 
@@ -186,10 +191,10 @@ Functional requirements describe **what the system does** - the specific behavio
 
 #### Acceptance Criteria
 
-1. WHEN a recommendation is provided THEN the user SHALL be able to initiate a chat conversation via WebSocket about that specific recommendation
-2. WHEN asking questions about recommendations THEN the system SHALL provide detailed explanations using data from DocumentDB and ElastiCache
-3. WHEN discussing alternative scenarios THEN the system SHALL explain how different conditions might change the recommendation using cached scenarios
-4. WHEN requesting clarification THEN the system SHALL reference specific news items, technical indicators, or historical patterns stored in the system
+1. WHEN a recommendation is provided THEN the user SHALL initiate chat via Ktor WebSocket about that specific recommendation using typed ChatRequest data class
+2. WHEN asking questions THEN the Kotlin service SHALL provide detailed explanations using coroutine-based queries to DocumentDB and ElastiCache with typed response classes
+3. WHEN discussing alternative scenarios THEN the Kotlin service SHALL explain condition changes using cached scenarios from ElastiCache with typed ScenarioAnalysis results
+4. WHEN requesting clarification THEN the Kotlin service SHALL reference specific items using typed references (NewsReference, TechnicalIndicatorReference, HistoricalPatternReference) from stored data
 
 ### FR-10: Data Validation and Reconciliation
 
@@ -366,13 +371,29 @@ Non-functional requirements describe **how well the system performs** - the qual
 | Development Cost | <$50/month | Small instance sizes |
 | Production Cost | <$250/month (10 users) | Right-sized services |
 
-### AWS Technology Stack
+### Technology Stack
+**Backend (Kotlin/Ktor):**
+- **Framework**: Ktor with Netty engine for high-performance WebSocket and HTTP processing
+- **Language**: Kotlin with coroutines for async/concurrent processing
+- **DI**: Koin for lightweight dependency injection
+- **Serialization**: kotlinx.serialization for type-safe JSON handling
+- **Testing**: Kotest + MockK for comprehensive testing
+
+**AWS Integration (via AWS SDK for Kotlin):**
 - **Caching**: ElastiCache (Redis) for <1ms scenario lookups
 - **Messaging**: MSK (Kafka) for high-throughput data streaming  
 - **Document Storage**: DocumentDB for complex queries and analytics
 - **Key-Value Storage**: DynamoDB for user profiles and real-time data
-- **Time-Series**: InfluxDB (self-hosted) for market data
+- **Time-Series**: InfluxDB (self-hosted) accessed via Ktor HTTP client
 - **Real-Time Communication**: API Gateway WebSocket for user notifications
-- **Optional**: AppSync (GraphQL) for rich chat interface
+
+**Frontend (TypeScript/React):**
+- **Framework**: React with TypeScript for type-safe UI development
+- **Real-time**: WebSocket client for live updates
+- **State Management**: React hooks and context for state management
+
+**Infrastructure (TypeScript/AWS CDK):**
+- **IaC**: AWS CDK with TypeScript for infrastructure as code
+- **Deployment**: Automated deployment pipelines
 
 This requirements specification supports the dual-path architecture that positions the Stock Trading Assistant to compete effectively against retail trading platforms by delivering professional-grade speed (5-50x faster) at an accessible price point.

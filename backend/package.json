@@ -15,10 +15,15 @@
     "test:watch": "jest --watch",
     "test:unit": "jest unit-tests",
     "test:integ": "jest integ-tests",
+    "test:aws": "ts-node src/test-aws-integration.ts",
     "lint": "eslint src/**/*.ts",
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.864.0",
+    "@aws-sdk/client-opensearch": "^3.864.0",
+    "@aws-sdk/client-secrets-manager": "^3.864.0",
+    "@aws-sdk/credential-providers": "^3.864.0",
     "@stock-trading-assistant/common-utils": "file:../common-utils",
     "dotenv": "^17.2.1",
     "inversify": "^6.0.2",

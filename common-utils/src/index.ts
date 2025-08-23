@@ -10,3 +10,6 @@ export * from './interfaces/DataSource';
 
 // Configuration
 export * from './config';
+
+// Dependency Injection
+export * from './di';

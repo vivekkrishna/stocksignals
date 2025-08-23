@@ -5,6 +5,8 @@ export interface MultiSourceConfig {
     streams: Record<string, StockSourceConfig>;
 }
 export interface StockSourceConfig {
+    name?: string;
+    sector?: string;
     sources: SourceConfig[];
 }
 export declare enum DataSourceName {
@@ -45,6 +47,11 @@ export interface MultiSourceStreamManager {
     unsubscribeFromStock(symbol: string): Promise<void>;
     onAggregatedData(callback: (data: AggregatedDataPoint) => void): void;
     getSourceHealth(symbol: string): Record<string, ExtendedHealthStatus>;
+}
+export interface IStockKnowledgeService {
+    ingestNewsData(stockSymbol: string, dataPoint: DataPoint): Promise<void>;
+    queryStockContext(stockSymbol: string, query: string, limit?: number): Promise<any[]>;
+    generateEnhancedAnalysis(stockSymbol: string, currentSignal: any, historicalContext: any[]): Promise<string>;
 }
 export interface AggregatedDataPoint {
     symbol: string;

@@ -7,6 +7,8 @@ export interface MultiSourceConfig {
 }
 
 export interface StockSourceConfig {
+    name?: string;
+    sector?: string;
     sources: SourceConfig[];
 }
 

@@ -3,13 +3,12 @@ import {
   SourceRegistry, 
   DataSourceName, 
   ISignalDataSource,
-  ISignalDataSourceConfig,
-  ApiKeysConfig
+  ISignalDataSourceConfig
 } from '@stock-trading-assistant/common-utils';
 import { TYPES } from '../../di/types';
 import { BenzingaSignalDataSource } from '../data-sources/BenzingaSignalDataSource';
 import { MockSignalDataSource } from '../data-sources/MockSignalDataSource';
-import { ConfigurationLoader } from './ConfigurationLoader';
+import { SecretsService } from '../aws/SecretsService';
 
 /**
  * DataSourceRegistrar is responsible for mapping DataSourceName enum values
@@ -17,12 +16,12 @@ import { ConfigurationLoader } from './ConfigurationLoader';
  */
 @injectable()
 export class DataSourceRegistrar {
-  private apiKeysConfig: ApiKeysConfig | null = null;
+  private apiKeys: Record<DataSourceName, string> | null = null;
   
   constructor(
     @inject(TYPES.SourceRegistry) private sourceRegistry: SourceRegistry,
     @inject(TYPES.DataSourceConfig) private config: ISignalDataSourceConfig,
-    @inject(TYPES.ConfigurationLoader) private configLoader: ConfigurationLoader
+    @inject(TYPES.SecretsService) private secretsService: SecretsService
   ) {}
 
   /**
@@ -31,8 +30,8 @@ export class DataSourceRegistrar {
   async registerAllSources(): Promise<void> {
     console.log('🔧 Registering data source implementations...');
 
-    // Load API keys configuration
-    await this.loadApiKeysConfiguration();
+    // Load API keys from AWS Secrets Manager
+    await this.loadApiKeys();
 
     // Register Benzinga data source
     this.sourceRegistry.registerSource(
@@ -70,15 +69,15 @@ export class DataSourceRegistrar {
   }
 
   /**
-   * Load API keys configuration
+   * Load API keys from AWS Secrets Manager
    */
-  private async loadApiKeysConfiguration(): Promise<void> {
+  private async loadApiKeys(): Promise<void> {
     try {
-      const configPath = process.env.API_KEYS_CONFIG_PATH || 'config/api-keys.yaml';
-      this.apiKeysConfig = await this.configLoader.loadApiKeysFromFile(configPath);
+      this.apiKeys = await this.secretsService.getApiKeys();
+      console.log('✅ API keys loaded from AWS Secrets Manager');
     } catch (error) {
-      console.warn('⚠️ Failed to load API keys from file, using environment variables:', error);
-      this.apiKeysConfig = await this.configLoader.loadDefaultApiKeys();
+      console.error('❌ Failed to load API keys from Secrets Manager:', error);
+      throw error;
     }
   }
 
@@ -87,18 +86,20 @@ export class DataSourceRegistrar {
    */
   private createBenzingaDataSource(): ISignalDataSource {
     const apiKey = this.getApiKeyForSource(DataSourceName.BENZINGA);
-    const envConfig = this.getEnvironmentConfig();
+    const mode = (process.env.SIGNAL_DATA_MODE as 'mock' | 'real') || 'mock';
     
-    if (envConfig.mode === 'real' && apiKey) {
+    if (mode === 'real' && apiKey && apiKey.length > 0) {
+      console.log('🔧 Creating real Benzinga data source');
       return new BenzingaSignalDataSource({
         ...this.config,
         apiKey,
         mode: 'real'
       });
     } else {
-      if (envConfig.mode === 'real' && !apiKey) {
-        console.warn('⚠️ Benzinga API key not provided, using mock data source');
+      if (mode === 'real' && (!apiKey || apiKey.length === 0)) {
+        console.warn('⚠️ Benzinga API key not available, using mock data source');
       }
+      console.log('🔧 Creating mock Benzinga data source');
       return new MockSignalDataSource({
         ...this.config,
         mode: 'mock'
@@ -112,17 +113,18 @@ export class DataSourceRegistrar {
    */
   private createAlphaVantageDataSource(): ISignalDataSource {
     const apiKey = this.getApiKeyForSource(DataSourceName.ALPHA_VANTAGE);
-    const envConfig = this.getEnvironmentConfig();
+    const mode = (process.env.SIGNAL_DATA_MODE as 'mock' | 'real') || 'mock';
     
-    if (envConfig.mode === 'real' && apiKey) {
+    if (mode === 'real' && apiKey && apiKey.length > 0) {
       console.warn('⚠️ Alpha Vantage data source not implemented yet, using mock data source');
       // TODO: return new AlphaVantageSignalDataSource({ ...this.config, apiKey, mode: 'real' });
     } else {
-      if (envConfig.mode === 'real' && !apiKey) {
-        console.warn('⚠️ Alpha Vantage API key not provided, using mock data source');
+      if (mode === 'real' && (!apiKey || apiKey.length === 0)) {
+        console.warn('⚠️ Alpha Vantage API key not available, using mock data source');
       }
     }
     
+    console.log('🔧 Creating mock Alpha Vantage data source');
     return new MockSignalDataSource({
       ...this.config,
       mode: 'mock'
@@ -182,43 +184,18 @@ export class DataSourceRegistrar {
    * Get API key for a specific data source
    */
   private getApiKeyForSource(source: DataSourceName): string {
-    if (!this.apiKeysConfig) {
-      console.warn('⚠️ API keys configuration not loaded, using environment variables');
-      return process.env[`${source.toUpperCase()}_API_KEY`] || '';
+    if (!this.apiKeys) {
+      console.warn('⚠️ API keys not loaded, returning empty string');
+      return '';
     }
     
-    return this.configLoader.getApiKey(this.apiKeysConfig, source);
+    return this.apiKeys[source] || '';
   }
 
   /**
-   * Get environment configuration
+   * Get API keys status
    */
-  private getEnvironmentConfig() {
-    if (!this.apiKeysConfig) {
-      return {
-        mode: (process.env.SIGNAL_DATA_MODE as 'mock' | 'real') || 'mock',
-        fallback_to_mock: true
-      };
-    }
-    
-    const environment = process.env.NODE_ENV || 'development';
-    return this.configLoader.getEnvironmentConfig(this.apiKeysConfig, environment);
-  }
-
-  /**
-   * Get API keys configuration status
-   */
-  getApiKeysStatus(): Record<DataSourceName, { hasKey: boolean; keyLength: number }> {
-    const status: Record<DataSourceName, { hasKey: boolean; keyLength: number }> = {} as any;
-    
-    for (const source of Object.values(DataSourceName)) {
-      const apiKey = this.getApiKeyForSource(source);
-      status[source] = {
-        hasKey: apiKey.length > 0,
-        keyLength: apiKey.length
-      };
-    }
-    
-    return status;
+  async getApiKeysStatus(): Promise<Record<DataSourceName, { hasKey: boolean; keyLength: number }>> {
+    return await this.secretsService.getApiKeysStatus();
   }
 }

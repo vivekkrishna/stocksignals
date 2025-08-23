@@ -24,4 +24,6 @@ __exportStar(require("./interfaces/MultiSourceConfig"), exports);
 __exportStar(require("./interfaces/DataSource"), exports);
 // Configuration
 __exportStar(require("./config"), exports);
+// Dependency Injection
+__exportStar(require("./di"), exports);
 //# sourceMappingURL=index.js.map

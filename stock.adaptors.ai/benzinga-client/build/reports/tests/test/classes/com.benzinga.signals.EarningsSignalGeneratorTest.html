@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - Class com.benzinga.signals.EarningsSignalGeneratorTest</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<h1>Class com.benzinga.signals.EarningsSignalGeneratorTest</h1>
+<div class="breadcrumbs">
+<a href="../index.html">all</a> &gt; 
+<a href="../packages/com.benzinga.signals.html">com.benzinga.signals</a> &gt; EarningsSignalGeneratorTest</div>
+<div id="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox" id="tests">
+<div class="counter">11</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="failures">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="ignored">
+<div class="counter">0</div>
+<p>ignored</p>
+</div>
+</td>
+<td>
+<div class="infoBox" id="duration">
+<div class="counter">0.030s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success" id="successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div id="tabs">
+<ul class="tabLinks">
+<li>
+<a href="#tab0">Tests</a>
+</li>
+<li>
+<a href="#tab1">Standard output</a>
+</li>
+</ul>
+<div id="tab0" class="tab">
+<h2>Tests</h2>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Duration</th>
+<th>Result</th>
+</tr>
+</thead>
+<tr>
+<td class="success">should generate BUY signal for EPS beat (even with revenue miss)</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">should generate BUY signal for double beat (EPS + Revenue)</td>
+<td class="success">0.014s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">should generate BUY signal for significant EPS beat alone</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">should generate BUY signal for triple beat (EPS + Revenue + Guidance)</td>
+<td class="success">0.002s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">should generate HOLD signal for insufficient data</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">should generate HOLD signal for true mixed results</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">should generate SELL signal for major EPS miss</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">should generate SELL signal for major revenue miss</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">should generate signals within 1 second</td>
+<td class="success">0.001s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">should handle multiple signals concurrently</td>
+<td class="success">0.007s</td>
+<td class="success">passed</td>
+</tr>
+<tr>
+<td class="success">should handle parsing errors gracefully</td>
+<td class="success">0s</td>
+<td class="success">passed</td>
+</tr>
+</table>
+</div>
+<div id="tab1" class="tab">
+<h2>Standard output</h2>
+<span class="code">
+<pre>22:20:31.288 [pool-1-thread-1 @coroutine#25] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for AAPL in 3ms - Strong double beat: EPS beat +8.7%, Revenue +4.35%
+22:20:31.294 [pool-1-thread-1 @coroutine#26] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TSLA in 0ms - Triple beat: EPS beat +9.09%, Revenue +4.17%, Guidance raised
+22:20:31.297 [pool-1-thread-1 @coroutine#27] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for NVDA in 0ms - EPS beat: +9.09% vs estimate
+22:20:31.299 [pool-1-thread-1 @coroutine#29] INFO  c.b.signals.EarningsSignalGenerator - Generated SELL signal for META in 0ms - Major EPS miss: -13.04% vs estimate
+22:20:31.301 [pool-1-thread-1 @coroutine#30] INFO  c.b.signals.EarningsSignalGenerator - Generated SELL signal for AMZN in 0ms - Major miss: EPS -5.88%, Revenue -6.67%
+22:20:31.303 [pool-1-thread-1 @coroutine#32] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for GOOGL in 0ms - EPS beat: +4.35% vs estimate
+22:20:31.304 [pool-1-thread-1 @coroutine#33] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for GOOGL in 0ms - Mixed results: EPS -2.17%, Revenue -0.67%
+22:20:31.306 [pool-1-thread-1 @coroutine#34] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for MSFT in 0ms - Mixed results: EPS 0.0%, Revenue 0.0%
+22:20:31.307 [pool-1-thread-1 @coroutine#36] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for AAPL in 0ms - Strong double beat: EPS beat +8.7%, Revenue +4.35%
+22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST1 in 0ms - Strong double beat: EPS beat +9.7%, Revenue +4.31%
+22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST2 in 0ms - Strong double beat: EPS beat +10.7%, Revenue +4.32%
+22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST3 in 0ms - Strong double beat: EPS beat +11.7%, Revenue +4.33%
+22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST4 in 0ms - Strong double beat: EPS beat +12.7%, Revenue +4.34%
+22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST5 in 0ms - Strong double beat: EPS beat +13.7%, Revenue +4.35%
+22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST6 in 0ms - Strong double beat: EPS beat +14.7%, Revenue +4.36%
+22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST7 in 0ms - Strong double beat: EPS beat +15.7%, Revenue +4.37%
+22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST8 in 0ms - Strong double beat: EPS beat +16.7%, Revenue +4.38%
+22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST9 in 0ms - Strong double beat: EPS beat +17.7%, Revenue +4.39%
+22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST10 in 0ms - Strong double beat: EPS beat +18.7%, Revenue +4.31%
+Average processing time per signal: 0ms
+22:20:31.317 [pool-1-thread-1 @coroutine#39] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for ERROR in 0ms - Mixed results: EPS 0.0%, Revenue 0.0%
+</pre>
+</span>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="http://www.gradle.org">Gradle 8.10.2</a> at Aug 22, 2025, 10:20:31 PM</p>
+</div>
+</div>
+</body>
+</html>

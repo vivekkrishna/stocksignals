@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.benzinga.signals.NegativeEpsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2025-08-23T05:20:31" hostname="Viveks-MacBook-Pro.local" time="0.005">
+  <properties/>
+  <testcase name="should generate SELL signal for worse-than-expected loss (NRXP case)" classname="com.benzinga.signals.NegativeEpsTest" time="0.001"/>
+  <testcase name="should generate BUY signal for better-than-expected loss" classname="com.benzinga.signals.NegativeEpsTest" time="0.001"/>
+  <testcase name="should generate BUY signal for profit vs expected loss" classname="com.benzinga.signals.NegativeEpsTest" time="0.001"/>
+  <testcase name="should generate SELL signal for loss vs expected profit" classname="com.benzinga.signals.NegativeEpsTest" time="0.001"/>
+  <testcase name="should handle equal negative values correctly" classname="com.benzinga.signals.NegativeEpsTest" time="0.001"/>
+  <system-out><![CDATA[22:20:31.320 [pool-1-thread-1 @coroutine#41] INFO  c.b.signals.EarningsSignalGenerator - Generated SELL signal for NRXP in 0ms - Major EPS miss: 326.1% vs estimate
+22:20:31.321 [pool-1-thread-1 @coroutine#42] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST in 0ms - Strong double beat: EPS beat +80.0%, Revenue +11.1%
+22:20:31.322 [pool-1-thread-1 @coroutine#43] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for SURPRISE in 0ms - Strong double beat: EPS beat +250.0%, Revenue +25.0%
+22:20:31.323 [pool-1-thread-1 @coroutine#44] INFO  c.b.signals.EarningsSignalGenerator - Generated SELL signal for DISASTER in 0ms - Major EPS miss: -266.7% vs estimate
+22:20:31.324 [pool-1-thread-1 @coroutine#45] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for EQUAL in 0ms - Mixed results: EPS 0.0%, Revenue 0.0%
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

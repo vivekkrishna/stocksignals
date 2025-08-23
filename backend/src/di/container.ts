@@ -19,6 +19,12 @@ import { MultiSourceStreamManagerImpl } from '../services/ingestion/MultiSourceS
 import { ConfigurationLoader } from '../services/ingestion/ConfigurationLoader';
 import { DataSourceRegistrar } from '../services/ingestion/DataSourceRegistrar';
 
+// AWS Services
+import { CredentialsProvider } from '../services/aws/CredentialsProvider';
+import { SecretsService } from '../services/aws/SecretsService';
+import { OpenSearchService } from '../services/aws/OpenSearchService';
+import { BedrockService } from '../services/aws/BedrockService';
+
 // Create and configure the DI container
 export function createContainer(): Container {
   const container = new Container();
@@ -65,6 +71,12 @@ export function createContainer(): Container {
   container.bind<MultiSourceStreamManager>(TYPES.MultiSourceStreamManager).to(MultiSourceStreamManagerImpl).inSingletonScope();
   container.bind<ConfigurationLoader>(TYPES.ConfigurationLoader).to(ConfigurationLoader).inSingletonScope();
   container.bind<DataSourceRegistrar>(TYPES.DataSourceRegistrar).to(DataSourceRegistrar).inSingletonScope();
+
+  // Bind AWS services
+  container.bind<CredentialsProvider>(TYPES.CredentialsProvider).to(CredentialsProvider).inSingletonScope();
+  container.bind<SecretsService>(TYPES.SecretsService).to(SecretsService).inSingletonScope();
+  container.bind<OpenSearchService>(TYPES.OpenSearchService).to(OpenSearchService).inSingletonScope();
+  container.bind<BedrockService>(TYPES.BedrockService).to(BedrockService).inSingletonScope();
 
   return container;
 }

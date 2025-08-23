@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.benzinga.signals.EarningsSignalGeneratorTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2025-08-23T05:20:31" hostname="Viveks-MacBook-Pro.local" time="0.04">
+  <properties/>
+  <testcase name="should generate BUY signal for double beat (EPS + Revenue)" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.014"/>
+  <testcase name="should generate BUY signal for triple beat (EPS + Revenue + Guidance)" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.002"/>
+  <testcase name="should generate BUY signal for significant EPS beat alone" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.001"/>
+  <testcase name="should generate SELL signal for major EPS miss" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.001"/>
+  <testcase name="should generate SELL signal for major revenue miss" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.001"/>
+  <testcase name="should generate BUY signal for EPS beat (even with revenue miss)" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.001"/>
+  <testcase name="should generate HOLD signal for true mixed results" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.001"/>
+  <testcase name="should generate HOLD signal for insufficient data" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.001"/>
+  <testcase name="should generate signals within 1 second" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.001"/>
+  <testcase name="should handle multiple signals concurrently" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.007"/>
+  <testcase name="should handle parsing errors gracefully" classname="com.benzinga.signals.EarningsSignalGeneratorTest" time="0.0"/>
+  <system-out><![CDATA[22:20:31.288 [pool-1-thread-1 @coroutine#25] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for AAPL in 3ms - Strong double beat: EPS beat +8.7%, Revenue +4.35%
+22:20:31.294 [pool-1-thread-1 @coroutine#26] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TSLA in 0ms - Triple beat: EPS beat +9.09%, Revenue +4.17%, Guidance raised
+22:20:31.297 [pool-1-thread-1 @coroutine#27] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for NVDA in 0ms - EPS beat: +9.09% vs estimate
+22:20:31.299 [pool-1-thread-1 @coroutine#29] INFO  c.b.signals.EarningsSignalGenerator - Generated SELL signal for META in 0ms - Major EPS miss: -13.04% vs estimate
+22:20:31.301 [pool-1-thread-1 @coroutine#30] INFO  c.b.signals.EarningsSignalGenerator - Generated SELL signal for AMZN in 0ms - Major miss: EPS -5.88%, Revenue -6.67%
+22:20:31.303 [pool-1-thread-1 @coroutine#32] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for GOOGL in 0ms - EPS beat: +4.35% vs estimate
+22:20:31.304 [pool-1-thread-1 @coroutine#33] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for GOOGL in 0ms - Mixed results: EPS -2.17%, Revenue -0.67%
+22:20:31.306 [pool-1-thread-1 @coroutine#34] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for MSFT in 0ms - Mixed results: EPS 0.0%, Revenue 0.0%
+22:20:31.307 [pool-1-thread-1 @coroutine#36] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for AAPL in 0ms - Strong double beat: EPS beat +8.7%, Revenue +4.35%
+22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST1 in 0ms - Strong double beat: EPS beat +9.7%, Revenue +4.31%
+22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST2 in 0ms - Strong double beat: EPS beat +10.7%, Revenue +4.32%
+22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST3 in 0ms - Strong double beat: EPS beat +11.7%, Revenue +4.33%
+22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST4 in 0ms - Strong double beat: EPS beat +12.7%, Revenue +4.34%
+22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST5 in 0ms - Strong double beat: EPS beat +13.7%, Revenue +4.35%
+22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST6 in 0ms - Strong double beat: EPS beat +14.7%, Revenue +4.36%
+22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST7 in 0ms - Strong double beat: EPS beat +15.7%, Revenue +4.37%
+22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST8 in 0ms - Strong double beat: EPS beat +16.7%, Revenue +4.38%
+22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST9 in 0ms - Strong double beat: EPS beat +17.7%, Revenue +4.39%
+22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST10 in 0ms - Strong double beat: EPS beat +18.7%, Revenue +4.31%
+Average processing time per signal: 0ms
+22:20:31.317 [pool-1-thread-1 @coroutine#39] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for ERROR in 0ms - Mixed results: EPS 0.0%, Revenue 0.0%
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

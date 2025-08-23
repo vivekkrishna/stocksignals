@@ -2,13 +2,18 @@
 
 ## Overview
 
-The Stock Trading Assistant is a high-performance, real-time financial analysis system designed to deliver actionable buy/sell/hold recommendations within seconds of news publication. The system employs a microservices architecture with event-driven processing, intelligent caching, and machine learning-based analysis to achieve sub-second response times for cached scenarios and sub-5-second response times for novel events.
+The Stock Trading Assistant is a high-performance, real-time financial analysis system designed to deliver actionable buy/sell/hold recommendations within seconds of news publication. The system employs a **Kotlin/Ktor backend** with event-driven processing, intelligent caching, and machine learning-based analysis to achieve sub-second response times for cached scenarios and sub-5-second response times for novel events.
 
-The architecture prioritizes speed, reliability, and transparency through a dual-pane interface featuring a live activity stream and interactive chat capabilities. The system leverages multiple data sources (Benzinga, Alpha Vantage, Financial Modeling Prep) with intelligent reconciliation and pre-processing to ensure data quality and minimize latency.
+**Technology Stack:**
+- **Backend**: Kotlin with Ktor framework for high-performance, coroutine-based processing
+- **Frontend**: TypeScript with React for responsive user interface  
+- **Infrastructure**: TypeScript with AWS CDK for infrastructure as code
+
+The architecture prioritizes speed, reliability, and transparency through a dual-pane interface featuring a live activity stream and interactive chat capabilities. The **Kotlin backend** leverages coroutines for concurrent processing and multiple data sources (Benzinga, Alpha Vantage, Financial Modeling Prep) with intelligent reconciliation and pre-processing to ensure data quality and minimize latency.
 
 ## Project Structure
 
-The Stock Trading Assistant follows a clean monorepo architecture with three main packages:
+The Stock Trading Assistant follows a component-based architecture where each component from the high-level architecture diagram is implemented as a separate, independently developable package under `stock.adaptors.ai/`.
 
 ```
 stock-trading-assistant/
@@ -18,34 +23,48 @@ stock-trading-assistant/
 ├── research/                   # Research documents and analysis
 ├── scripts/                    # Build, deployment, and demo scripts
 ├── backups/                    # Backup snapshots
-├── common-utils/               # Shared package
-│   ├── package.json
-│   ├── src/                   # Shared interfaces, types, models
-│   │   ├── types/             # Signal, ConnectionStatus, etc.
-│   │   ├── interfaces/        # ISignalDataSource, IWebSocketServer, etc.
-│   │   └── index.ts           # Package exports
-│   ├── unit-tests/            # Common utils unit tests
-│   └── integ-tests/           # Common utils integration tests
-├── backend/                    # Backend package
-│   ├── package.json
-│   ├── src/                   # All backend source code
-│   │   ├── di/                # Dependency injection container
-│   │   ├── services/          # Business logic services
-│   │   ├── factories/         # Factory implementations
-│   │   ├── websocket/         # WebSocket server implementation
-│   │   ├── validation/        # Data validation utilities
-│   │   └── server.ts          # Main entry point
-│   ├── unit-tests/            # Backend unit tests
-│   └── integ-tests/           # Backend integration tests
-└── frontend/                   # Frontend package
-    ├── package.json
-    ├── src/                   # All frontend source code
-    │   ├── components/        # React components
-    │   ├── hooks/             # Custom React hooks
-    │   ├── pages/             # Page components
-    │   └── App.tsx            # Main React app
-    ├── unit-tests/            # Frontend unit tests
-    └── integ-tests/           # Frontend integration tests
+├── stock.adaptors.ai/          # Component-based architecture
+│   ├── README.md               # Architecture overview
+│   ├── COMPONENT_MAPPING.md    # Component to implementation mapping
+│   │
+│   ├── # Data Ingestion Layer
+│   ├── benzinga-client/        # Component A: Benzinga API client
+│   ├── alpha-vantage-client/   # Component B: Alpha Vantage client
+│   ├── financial-modeling-prep-client/ # Component C: FMP client
+│   ├── data-ingestion-service/ # Component D: Multi-source orchestrator
+│   │
+│   ├── # Dual Processing Strategy
+│   ├── event-router/           # Component E: Event classification
+│   ├── scenario-cache/         # Component F: Redis scenario lookup
+│   ├── instant-signal-generator/ # Component G: Fast path signals
+│   ├── websocket-gateway/      # Component H: Real-time communication
+│   ├── user-notification/      # Component I: Notification delivery
+│   ├── data-reconciliation-engine/ # Component J: Data validation
+│   ├── event-stream-processor/ # Component K: Background processing
+│   ├── news-analysis-engine/   # Component L: NLP sentiment analysis
+│   ├── technical-analysis-engine/ # Component M: Technical indicators
+│   ├── recommendation-engine/  # Component N: ML recommendations
+│   ├── enhanced-analysis/      # Component O: Progressive enhancement
+│   │
+│   ├── # Pre-Processing (Offline)
+│   ├── earnings-calendar/      # Component P: Scheduled events
+│   ├── scenario-precomputation/ # Component Q: Offline scenarios
+│   ├── redis-cache/           # Component R: Cache management
+│   │
+│   ├── # Storage Layer
+│   ├── timeseries-db/         # Component S: Time series data
+│   ├── document-store/        # Component T: Document storage
+│   │
+│   └── # Frontend Components
+│       ├── live-stream-ui/    # Component U: Real-time visualization
+│       ├── chat-interface/    # Component V: Conversational AI
+│       └── dashboard/         # Component W: Trading dashboard
+│
+├── # Legacy Structure (being migrated)
+├── backend/                    # Legacy backend (being decomposed)
+├── frontend/                   # Legacy frontend (being enhanced)
+├── common-utils/              # Shared utilities (being distributed)
+└── infra/                     # Infrastructure as code
 ```
 
 ### Package Dependencies
@@ -75,27 +94,71 @@ graph TD
     end
 ```
 
-### Development Workflow
+### Development Workflow and Milestones
+
+The development follows a phased approach with specific milestones for each component:
+
+#### Phase 1: Foundation Components (Current Priority)
+
+**Milestone 1.1: BenzingaClient Real-Time Streaming** ⭐ **CURRENT FOCUS**
+```bash
+cd stock.adaptors.ai/benzinga-client
+./gradlew run --args="stream --stocks=AAPL,TSLA,NVDA,MSFT,GOOGL"
+```
+**Success Criteria**: Stream real-time stock data in terminal with sub-second latency
+
+**Milestone 1.2: Event Router Basic Classification**
+```bash
+cd stock.adaptors.ai/event-router
+./gradlew run --args="--config=routing-config.yaml"
+```
+**Success Criteria**: Route events to fast/background paths with <50ms processing time
+
+**Milestone 1.3: WebSocket Gateway**
+```bash
+cd stock.adaptors.ai/websocket-gateway
+./gradlew run --args="--port=8080"
+```
+**Success Criteria**: Deliver signals to frontend with <100ms latency
+
+#### Component Development Commands
 
 ```bash
-# Install all packages
-npm install
+# Current Priority: Complete BenzingaClient streaming
+cd stock.adaptors.ai/benzinga-client
+./gradlew build                 # Build Kotlin client
+./gradlew test                  # Run unit tests
+./gradlew integrationTest       # Test with real Benzinga API
+./gradlew run                   # Start terminal streaming
 
-# Build in correct order (common-utils → backend → frontend)
-npm run build
+# Event Router (Milestone 1.2)
+cd stock.adaptors.ai/event-router
+./gradlew build
+./gradlew run --args="--monitor --verbose"
 
-# Start backend server
-npm run start:backend
+# WebSocket Gateway (Milestone 1.3)
+cd stock.adaptors.ai/websocket-gateway
+./gradlew build
+./gradlew run --args="--port=8080"
+./gradlew loadTest --args="--connections=100"
 
-# Start frontend development server
-npm run start:frontend
-
-# Run all tests
-npm test
-
-# Run tests for specific package
-npm run test:unit --workspace=backend
+# Legacy System (being migrated)
+cd backend
+./gradlew build                 # Legacy backend
+cd frontend
+npm start                       # Legacy frontend
+cd infra
+cdk deploy                      # Infrastructure
 ```
+
+#### Development Progress Tracking
+
+Each component includes:
+- **README.md**: Component overview and milestone definition
+- **build.gradle.kts**: Kotlin build configuration
+- **src/main/kotlin/**: Component implementation
+- **src/test/kotlin/**: Unit and integration tests
+- **Milestone tracking**: Clear success criteria and dependencies
 
 ## Competitive Market Analysis
 

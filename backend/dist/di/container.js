@@ -12,6 +12,11 @@ const SourceRegistry_1 = require("../services/ingestion/SourceRegistry");
 const MultiSourceStreamManager_1 = require("../services/ingestion/MultiSourceStreamManager");
 const ConfigurationLoader_1 = require("../services/ingestion/ConfigurationLoader");
 const DataSourceRegistrar_1 = require("../services/ingestion/DataSourceRegistrar");
+// AWS Services
+const CredentialsProvider_1 = require("../services/aws/CredentialsProvider");
+const SecretsService_1 = require("../services/aws/SecretsService");
+const OpenSearchService_1 = require("../services/aws/OpenSearchService");
+const BedrockService_1 = require("../services/aws/BedrockService");
 // Create and configure the DI container
 function createContainer() {
     const container = new inversify_1.Container();
@@ -51,6 +56,11 @@ function createContainer() {
     container.bind(types_1.TYPES.MultiSourceStreamManager).to(MultiSourceStreamManager_1.MultiSourceStreamManagerImpl).inSingletonScope();
     container.bind(types_1.TYPES.ConfigurationLoader).to(ConfigurationLoader_1.ConfigurationLoader).inSingletonScope();
     container.bind(types_1.TYPES.DataSourceRegistrar).to(DataSourceRegistrar_1.DataSourceRegistrar).inSingletonScope();
+    // Bind AWS services
+    container.bind(types_1.TYPES.CredentialsProvider).to(CredentialsProvider_1.CredentialsProvider).inSingletonScope();
+    container.bind(types_1.TYPES.SecretsService).to(SecretsService_1.SecretsService).inSingletonScope();
+    container.bind(types_1.TYPES.OpenSearchService).to(OpenSearchService_1.OpenSearchService).inSingletonScope();
+    container.bind(types_1.TYPES.BedrockService).to(BedrockService_1.BedrockService).inSingletonScope();
     return container;
 }
 /**

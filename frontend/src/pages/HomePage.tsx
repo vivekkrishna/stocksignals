@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getStockInfo, DEFAULT_MULTI_SOURCE_CONFIG } from '@stock-trading-assistant/common-utils';
+import { getBrowserStockInfo } from '@stock-trading-assistant/common-utils/dist/di/browserContainer';
 import './HomePage.css';
 
 interface StockOption {
@@ -20,9 +20,9 @@ const SECTOR_COLORS: Record<string, string> = {
   'Unknown': '#6e7681'
 };
 
-// Generate featured stocks from shared configuration
-const generateFeaturedStocks = (): StockOption[] => {
-  const stockInfo = getStockInfo(DEFAULT_MULTI_SOURCE_CONFIG);
+// Generate featured stocks from browser DI system
+const generateFeaturedStocks = async (): Promise<StockOption[]> => {
+  const stockInfo = await getBrowserStockInfo();
   
   return stockInfo.map(stock => ({
     symbol: stock.symbol,
@@ -33,11 +33,14 @@ const generateFeaturedStocks = (): StockOption[] => {
   }));
 };
 
-const FEATURED_STOCKS = generateFeaturedStocks();
-
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const [customSymbol, setCustomSymbol] = React.useState('');
+  const [featuredStocks, setFeaturedStocks] = React.useState<StockOption[]>([]);
+
+  React.useEffect(() => {
+    generateFeaturedStocks().then(setFeaturedStocks);
+  }, []);
 
   const handleStockSelect = (symbol: string) => {
     navigate(`/${symbol}`);
@@ -67,7 +70,7 @@ export const HomePage: React.FC = () => {
         <section className="featured-stocks">
           <h2>Featured Stocks</h2>
           <div className="stock-grid">
-            {FEATURED_STOCKS.map(stock => (
+            {featuredStocks.map(stock => (
               <button
                 key={stock.symbol}
                 className="stock-card"

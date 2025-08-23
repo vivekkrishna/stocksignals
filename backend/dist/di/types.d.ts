@@ -17,6 +17,10 @@ export declare const TYPES: {
     readonly MultiSourceStreamManager: symbol;
     readonly ConfigurationLoader: symbol;
     readonly DataSourceRegistrar: symbol;
+    readonly CredentialsProvider: symbol;
+    readonly SecretsService: symbol;
+    readonly OpenSearchService: symbol;
+    readonly BedrockService: symbol;
 };
 export type DITypes = typeof TYPES;
 //# sourceMappingURL=types.d.ts.map

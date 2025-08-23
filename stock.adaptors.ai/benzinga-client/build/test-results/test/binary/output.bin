@@ -1,0 +1,69 @@
+n22:20:30,439 |-INFO in ch.qos.logback.classic.LoggerContext[default] - This is logback-classic version 1.4.11
+Ü22:20:30,439 |-INFO in ch.qos.logback.classic.util.ContextInitializer@60fff17 - No custom configurators were discovered as a service.
+¢22:20:30,439 |-INFO in ch.qos.logback.classic.util.ContextInitializer@60fff17 - Trying to configure with ch.qos.logback.classic.joran.SerializedModelConfigurator
+∞22:20:30,440 |-INFO in ch.qos.logback.classic.util.ContextInitializer@60fff17 - Constructed configurator of type class ch.qos.logback.classic.joran.SerializedModelConfigurator
+s22:20:30,448 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.scmo]
+n22:20:30,448 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback.scmo]
+‘22:20:30,450 |-INFO in ch.qos.logback.classic.util.ContextInitializer@60fff17 - ch.qos.logback.classic.joran.SerializedModelConfigurator.configure() call lasted 8 milliseconds. ExecutionStatus=INVOKE_NEXT_IF_ANY
+û22:20:30,450 |-INFO in ch.qos.logback.classic.util.ContextInitializer@60fff17 - Trying to configure with ch.qos.logback.classic.util.DefaultJoranConfigurator
+¨22:20:30,450 |-INFO in ch.qos.logback.classic.util.ContextInitializer@60fff17 - Constructed configurator of type class ch.qos.logback.classic.util.DefaultJoranConfigurator
+r22:20:30,450 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Could NOT find resource [logback-test.xml]
+ÿ22:20:30,451 |-INFO in ch.qos.logback.classic.LoggerContext[default] - Found resource [logback.xml] at [file:/Users/vivekkrishnachoppa/stocksignals/stock.adaptors.ai/benzinga-client/build/resources/main/logback.xml]
+v22:20:30,486 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [CONSOLE]
+û22:20:30,486 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.ConsoleAppender]
+µ22:20:30,487 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+s22:20:30,507 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - Processing appender named [FILE]
+™22:20:30,507 |-INFO in ch.qos.logback.core.model.processor.AppenderModelHandler - About to instantiate appender of type [ch.qos.logback.core.rolling.RollingFileAppender]
+≤22:20:30,509 |-WARN in ch.qos.logback.core.model.processor.ImplicitModelHandler - Ignoring unknown property [maxFileSize] in [ch.qos.logback.core.rolling.TimeBasedRollingPolicy]
+k22:20:30,511 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1092434015 - setting totalSizeCap to 1 GB
+f22:20:30,512 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1092434015 - Will use gz compression
+û22:20:30,513 |-INFO in c.q.l.core.rolling.TimeBasedRollingPolicy@1092434015 - Will use the pattern logs/benzinga-client.%d{yyyy-MM-dd}.%i for the active file
+ø22:20:30,514 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - The date pattern is 'yyyy-MM-dd' from file name pattern 'logs/benzinga-client.%d{yyyy-MM-dd}.%i.gz'.
+q22:20:30,514 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Roll-over at midnight.
+ç22:20:30,514 |-INFO in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Setting initial period to 2025-08-23T05:20:30.514Z
+˜22:20:30,514 |-ERROR in c.q.l.core.rolling.DefaultTimeBasedFileNamingAndTriggeringPolicy - Filename pattern [logs/benzinga-client.%d{yyyy-MM-dd}.%i.gz] contains an integer token converter, i.e. %i, INCOMPATIBLE with this configuration. Remove it.
+ë22:20:30,514 |-WARN in c.q.l.core.rolling.TimeBasedRollingPolicy@1092434015 - Subcomponent did not start. TimeBasedRollingPolicy will not start.
+µ22:20:30,514 |-INFO in ch.qos.logback.core.model.processor.ImplicitModelHandler - Assuming default type [ch.qos.logback.classic.encoder.PatternLayoutEncoder] for [encoder] property
+î22:20:30,515 |-WARN in ch.qos.logback.core.rolling.RollingFileAppender[FILE] - TriggeringPolicy has not started. RollingFileAppender will not start
+Ñ22:20:30,515 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [io.ktor.client] to INFO
+É22:20:30,515 |-INFO in ch.qos.logback.classic.model.processor.LoggerModelHandler - Setting level of logger [com.benzinga] to DEBUG
+|22:20:30,515 |-INFO in ch.qos.logback.classic.model.processor.RootLoggerModelHandler - Setting level of ROOT logger to INFO
+à22:20:30,515 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [CONSOLE] to Logger[ROOT]
+Ö22:20:30,515 |-INFO in ch.qos.logback.core.model.processor.AppenderRefModelHandler - Attaching appender named [FILE] to Logger[ROOT]
+m22:20:30,515 |-INFO in ch.qos.logback.core.model.processor.DefaultProcessor@4e71549d - End of configuration.
+ä22:20:30,515 |-INFO in ch.qos.logback.classic.joran.JoranConfigurator@683b44da - Registering current configuration as safe fallback point
+ÿ22:20:30,515 |-INFO in ch.qos.logback.classic.util.ContextInitializer@60fff17 - ch.qos.logback.classic.util.DefaultJoranConfigurator.configure() call lasted 65 milliseconds. ExecutionStatus=DO_NOT_INVOKE_NEXT_IF_ANY
+
+Ö22:20:30.521 [pool-1-thread-1 @coroutine#5] INFO  com.benzinga.ApiKeyValidationTest - üîë Testing Benzinga API key: bz.25IKT...2ZK5
+w22:20:31.243 [pool-1-thread-1 @coroutine#5] INFO  com.benzinga.ApiKeyValidationTest - üìä API Response Status: 200 OK
+x22:20:31.244 [pool-1-thread-1 @coroutine#5] INFO  com.benzinga.ApiKeyValidationTest - ‚úÖ API key is valid and working!
+Ñ22:20:31.252 [pool-1-thread-1 @coroutine#5] INFO  com.benzinga.ApiKeyValidationTest - üì∞ Sample response length: 82901 characters
+y22:20:31.268 [pool-1-thread-1 @coroutine#23] INFO  com.benzinga.ApiKeyValidationTest - üîç Validating API key format...
+s22:20:31.268 [pool-1-thread-1 @coroutine#23] INFO  com.benzinga.ApiKeyValidationTest - ‚úÖ API key format is valid
+≥22:20:31.288 [pool-1-thread-1 @coroutine#25] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for AAPL in 3ms - Strong double beat: EPS beat +8.7%, Revenue +4.35%
+æ22:20:31.294 [pool-1-thread-1 @coroutine#26] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TSLA in 0ms - Triple beat: EPS beat +9.09%, Revenue +4.17%, Guidance raised
+ù22:20:31.297 [pool-1-thread-1 @coroutine#27] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for NVDA in 0ms - EPS beat: +9.09% vs estimate
+•22:20:31.299 [pool-1-thread-1 @coroutine#29] INFO  c.b.signals.EarningsSignalGenerator - Generated SELL signal for META in 0ms - Major EPS miss: -13.04% vs estimate
+	®22:20:31.301 [pool-1-thread-1 @coroutine#30] INFO  c.b.signals.EarningsSignalGenerator - Generated SELL signal for AMZN in 0ms - Major miss: EPS -5.88%, Revenue -6.67%
+
+û22:20:31.303 [pool-1-thread-1 @coroutine#32] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for GOOGL in 0ms - EPS beat: +4.35% vs estimate
+¨22:20:31.304 [pool-1-thread-1 @coroutine#33] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for GOOGL in 0ms - Mixed results: EPS -2.17%, Revenue -0.67%
+ß22:20:31.306 [pool-1-thread-1 @coroutine#34] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for MSFT in 0ms - Mixed results: EPS 0.0%, Revenue 0.0%
+≥22:20:31.307 [pool-1-thread-1 @coroutine#36] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for AAPL in 0ms - Strong double beat: EPS beat +8.7%, Revenue +4.35%
+¥22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST1 in 0ms - Strong double beat: EPS beat +9.7%, Revenue +4.31%
+µ22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST2 in 0ms - Strong double beat: EPS beat +10.7%, Revenue +4.32%
+µ22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST3 in 0ms - Strong double beat: EPS beat +11.7%, Revenue +4.33%
+µ22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST4 in 0ms - Strong double beat: EPS beat +12.7%, Revenue +4.34%
+µ22:20:31.309 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST5 in 0ms - Strong double beat: EPS beat +13.7%, Revenue +4.35%
+µ22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST6 in 0ms - Strong double beat: EPS beat +14.7%, Revenue +4.36%
+µ22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST7 in 0ms - Strong double beat: EPS beat +15.7%, Revenue +4.37%
+µ22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST8 in 0ms - Strong double beat: EPS beat +16.7%, Revenue +4.38%
+µ22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST9 in 0ms - Strong double beat: EPS beat +17.7%, Revenue +4.39%
+∂22:20:31.310 [pool-1-thread-1 @coroutine#37] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST10 in 0ms - Strong double beat: EPS beat +18.7%, Revenue +4.31%
+(Average processing time per signal: 0ms
+®22:20:31.317 [pool-1-thread-1 @coroutine#39] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for ERROR in 0ms - Mixed results: EPS 0.0%, Revenue 0.0%
+§22:20:31.320 [pool-1-thread-1 @coroutine#41] INFO  c.b.signals.EarningsSignalGenerator - Generated SELL signal for NRXP in 0ms - Major EPS miss: 326.1% vs estimate
+¥22:20:31.321 [pool-1-thread-1 @coroutine#42] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for TEST in 0ms - Strong double beat: EPS beat +80.0%, Revenue +11.1%
+π22:20:31.322 [pool-1-thread-1 @coroutine#43] INFO  c.b.signals.EarningsSignalGenerator - Generated BUY signal for SURPRISE in 0ms - Strong double beat: EPS beat +250.0%, Revenue +25.0%
+©22:20:31.323 [pool-1-thread-1 @coroutine#44] INFO  c.b.signals.EarningsSignalGenerator - Generated SELL signal for DISASTER in 0ms - Major EPS miss: -266.7% vs estimate
+®22:20:31.324 [pool-1-thread-1 @coroutine#45] INFO  c.b.signals.EarningsSignalGenerator - Generated HOLD signal for EQUAL in 0ms - Mixed results: EPS 0.0%, Revenue 0.0%

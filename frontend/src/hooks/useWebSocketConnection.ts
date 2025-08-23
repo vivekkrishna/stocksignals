@@ -19,7 +19,7 @@ interface UseWebSocketConnectionReturn {
   clearAllSignals: () => void;
 }
 
-const WS_URL = process.env.REACT_APP_WS_URL || 'ws://localhost:8080';
+const WS_URL = process.env.REACT_APP_WS_URL || 'ws://localhost:8081';
 const RECONNECT_INTERVAL = 3000; // 3 seconds
 const MAX_RECONNECT_ATTEMPTS = 10;
 
