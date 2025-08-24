@@ -86,9 +86,51 @@ The implementation follows a test-driven approach with clear milestones and succ
   - ✅ Added comprehensive integration tests with real data classification
   - _Requirements: FR-2, FR-5, FR-7_
 
-### Phase 4: Priority WebSocket Implementation (URGENT 🚨)
+### Phase 4: Configuration-Driven Dependency Injection Refactoring (URGENT 🚨)
 
-- [ ] 10. Implement Calendar Earnings WebSocket Stream (PRIORITY)
+- [ ] 10. Refactor Application class to remove config dependency
+  - Remove direct BenzingaConfig injection from Application class
+  - Update Application.run() to use BenzingaClient.connect() without parameters
+  - Remove hard-coded focusStocks list and rely on BenzingaClient for configuration
+  - Update logging to reflect that configuration is handled by BenzingaClient
+  - Add unit tests to verify Application class is config-agnostic
+  - _Requirements: FR-12 (Configuration-Driven DI)_
+
+- [x] 10.1 Refactor TerminalStreamer class to remove config dependency
+  - Remove direct BenzingaConfig injection from TerminalStreamer class
+  - Update streamStocks() method to pass command line stocks to BenzingaClient.connect(stocks)
+  - Remove config fallback logic from TerminalStreamer (move to BenzingaClient)
+  - Update output messages to reflect stock source determination by BenzingaClient
+  - Add unit tests to verify TerminalStreamer is config-agnostic
+  - _Requirements: FR-12 (Configuration-Driven DI)_
+
+- [x] 10.2 Enhance BenzingaClient interface with config-aware methods
+  - Add connect() method without parameters (uses config.focusStocks)
+  - Add connect(stocks: List<String>?) method with config fallback logic
+  - Update BenzingaClientImpl to handle stock selection with config fallback
+  - Add internal configuration validation in BenzingaClient.connect()
+  - Add unit tests for both connect() method variants
+  - _Requirements: FR-12 (Configuration-Driven DI)_
+
+- [x] 10.3 Update main function to remove config dependencies
+  - Remove direct BenzingaConfig access from main function
+  - Update ArgumentParser to not require BenzingaConfig parameter
+  - Move configuration validation to happen during Koin initialization
+  - Simplify error handling to rely on BenzingaClient for config errors
+  - Add integration tests for main function with various argument combinations
+  - _Requirements: FR-12 (Configuration-Driven DI)_
+
+- [x] 10.4 Add EarningsSignalGenerator to dependency injection
+  - Move EarningsSignalGenerator instantiation from manual creation to Koin injection
+  - Update Application and TerminalStreamer to inject EarningsSignalGenerator
+  - Remove manual instantiation of EarningsSignalGenerator in streaming logic
+  - Add EarningsSignalGenerator to benzingaModule with BenzingaClient dependency
+  - Add unit tests for EarningsSignalGenerator injection
+  - _Requirements: FR-12 (Configuration-Driven DI)_
+
+### Phase 5: Priority WebSocket Implementation (URGENT 🚨)
+
+- [ ] 11. Implement Calendar Earnings WebSocket Stream (PRIORITY)
   - Connect to `wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=API_KEY&tickers=AAPL,TSLA,NVDA`
   - Implement EarningsMessage parsing with surprise percentage calculation
   - Add instant signal generation: BUY (eps_beat + revenue_beat), SELL (major_miss), HOLD (mixed)
@@ -97,7 +139,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: FR-1, FR-2, NFR-1_
   - _Target: 1-3 second delivery from Benzinga + <1 second processing_
 
-- [ ] 11. Implement News WebSocket Stream
+- [ ] 12. Implement News WebSocket Stream
   - Connect to `wss://api.benzinga.com/api/v1/news/stream?token=API_KEY&tickers=AAPL,TSLA,NVDA`
   - Implement NewsMessage parsing with sentiment analysis
   - Add breaking news signal generation based on headline keywords and sentiment
@@ -106,7 +148,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: FR-1, FR-6, NFR-1_
   - _Target: 1-5 second delivery from Benzinga + <1 second processing_
 
-- [ ] 12. Implement Analyst Insights WebSocket Stream
+- [ ] 13. Implement Analyst Insights WebSocket Stream
   - Connect to `wss://api.benzinga.com/api/v1/analyst-insights/stream?token=API_KEY&symbols=AAPL,TSLA,NVDA`
   - Implement AnalystInsightsMessage parsing with rating change detection
   - Add analyst signal generation: BUY (upgrade), SELL (downgrade), HOLD (target_change_only)
@@ -115,9 +157,9 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: FR-1, FR-7, NFR-1_
   - _Target: 2-8 second delivery from Benzinga + <1 second processing_
 
-### Phase 5: REST API Fallback Implementation
+### Phase 6: REST API Fallback Implementation
 
-- [ ] 13. Implement Calendar REST API for pre-computation
+- [ ] 14. Implement Calendar REST API for pre-computation
   - Connect to `GET https://api.benzinga.com/api/v2.1/calendar/earnings?token=API_KEY&tickers=AAPL,TSLA,NVDA`
   - Implement upcoming earnings calendar fetching for scenario cache preparation
   - Add historical earnings data retrieval for pattern analysis
@@ -126,7 +168,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: FR-4, FR-6, NFR-2_
   - _Use Case: Pre-load earnings expectations before announcements_
 
-- [ ] 14. Implement News REST API for historical context
+- [ ] 15. Implement News REST API for historical context
   - Connect to `GET https://api.benzinga.com/api/v2/news?token=API_KEY&tickers=AAPL,TSLA,NVDA`
   - Implement historical news retrieval for pattern training
   - Add news search functionality for specific date ranges and keywords
@@ -135,7 +177,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: FR-6, NFR-2_
   - _Use Case: WebSocket fallback and historical analysis_
 
-- [ ] 15. Implement intelligent fallback strategy
+- [ ] 16. Implement intelligent fallback strategy
   - Create automatic fallback from WebSocket to REST polling when connections fail
   - Implement smart polling intervals: 10s during market hours, 60s after hours
   - Add fallback health monitoring and automatic WebSocket reconnection attempts
@@ -144,9 +186,9 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: FR-5, NFR-2_
   - _Use Case: Ensure continuous data flow during API outages_
 
-### Phase 6: Event Publishing Integration
+### Phase 7: Event Publishing Integration
 
-- [ ] 16. Implement Kafka event publisher
+- [ ] 17. Implement Kafka event publisher
   - Create KafkaEventPublisher to publish Benzinga events to system event bus
   - Add topic selection logic: benzinga-earnings (high priority), benzinga-news (medium), benzinga-analyst (low)
   - Implement async publishing with proper error handling and retries
@@ -155,7 +197,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: FR-2, NFR-1_
   - _Integration Point: Connects to Event Router (Component E)_
 
-- [ ] 17. Add event serialization and schema management
+- [ ] 18. Add event serialization and schema management
   - Implement MarketEvent serialization for system-wide compatibility
   - Add event metadata (source=benzinga, priority based on message type, confidence scores)
   - Create schema validation for published events
@@ -164,7 +206,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: FR-2, FR-6, NFR-4_
   - _Integration Point: Standardized events for Event Router consumption_
 
-- [ ] 18. Create event buffering and flow control
+- [ ] 19. Create event buffering and flow control
   - Implement event buffering for when Kafka is temporarily unavailable
   - Add backpressure handling to prevent memory exhaustion during high volume
   - Create focus stock prioritization in event publishing (AAPL, TSLA, NVDA first)
@@ -173,9 +215,9 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: FR-5, NFR-1, NFR-3_
   - _Integration Point: Reliable event delivery to system event bus_
 
-### Phase 7: Monitoring and Observability Enhancement
+### Phase 8: Monitoring and Observability Enhancement
 
-- [ ] 19. Implement comprehensive metrics collection with Micrometer
+- [ ] 20. Implement comprehensive metrics collection with Micrometer
   - Add Micrometer integration for standardized metrics export to Prometheus/CloudWatch
   - Create custom metrics for Benzinga-specific events (earnings beats, news sentiment, analyst changes)
   - Implement latency histograms for each processing stage (receive, parse, classify, publish)
@@ -183,7 +225,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - Create metrics dashboard integration with system-wide monitoring
   - _Requirements: FR-3, FR-7, NFR-1_
 
-- [ ] 20. Create advanced health monitoring system
+- [ ] 21. Create advanced health monitoring system
   - Implement multi-level health checks: WebSocket connections, Kafka publishing, API rate limits
   - Add predictive health monitoring based on error rates and latency trends
   - Create health status API endpoint for external monitoring systems
@@ -191,7 +233,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - Add health check integration with system-wide health monitoring
   - _Requirements: FR-3, FR-8, NFR-2_
 
-- [ ] 21. Add performance profiling and optimization
+- [ ] 22. Add performance profiling and optimization
   - Implement performance profiling hooks for identifying bottlenecks in message processing
   - Add memory usage optimization with object pooling for high-frequency objects
   - Create performance benchmarks for all critical code paths (parsing, classification, publishing)
@@ -199,17 +241,17 @@ The implementation follows a test-driven approach with clear milestones and succ
   - Add coroutine optimization with dedicated dispatchers for different workload types
   - _Requirements: NFR-1, NFR-3, NFR-4_
 
-### Phase 6: Production Readiness (COMPLETED ✅)
+### Phase 9: Production Readiness (COMPLETED ✅)
 
-- [x] 16. Create containerization and deployment configuration
+- [x] 23. Create containerization and deployment configuration
   - ✅ Created Dockerfile with multi-stage build for production optimization
   - ✅ Added health check scripts and container orchestration support
-  - ✅ Created deployment scripts (start-streaming.sh, test-api.sh)
+  - ✅ Created deployment scripts (scripts/start-streaming.sh, scripts/test-api.sh)
   - ✅ Implemented environment-based configuration management
   - ✅ Added secure API key management via environment variables
   - _Requirements: FR-9, NFR-2_
 
-- [x] 17. Implement security hardening
+- [x] 24. Implement security hardening
   - ✅ Added input validation and sanitization in message parsing
   - ✅ Implemented secure credential management (API keys from env vars)
   - ✅ Created comprehensive error handling without credential exposure
@@ -217,7 +259,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - ✅ Implemented audit logging for all connection and processing events
   - _Requirements: FR-10, NFR-4_
 
-- [x] 18. Create comprehensive testing suite
+- [x] 25. Create comprehensive testing suite
   - ✅ **Unit Tests**: ApiKeyValidationTest.kt with Kotest framework for API key format and validity testing
   - ✅ **Mock Integration Tests**: MockApiIntegrationTest.kt with MockEngine for CI/CD pipeline testing
     - Mock WebSocket responses for news, earnings, and calendar data
@@ -235,9 +277,27 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: FR-8, NFR-2, NFR-3_
   - _Status: Tests written but failing due to incomplete implementation_
 
-### Phase 8: Advanced Features and Optimization
+### Phase 10: Daily Automated Earnings Launcher
 
-- [ ] 22. Implement ticker filtering cost optimization
+- [ ] 26. Create DailyEarnings.kt launcher
+  - Create DailyEarnings.kt in benzinga-client/src/main/kotlin/com/benzinga/
+  - Call getStocksScheduledForEarnings to get today's earnings stocks
+  - Start TerminalStreamer with earnings stocks and redirect output to daily-earnings-data/earnings_YYYY-MM-DD.log
+  - If getStocksScheduledForEarnings fails, trigger TerminalStreamer with empty list (uses config.focusStocks)
+  - Add DailyEarnings to Koin DI and inject BenzingaClient and TerminalStreamer
+  - _Requirements: FR-13 (Daily Automated Earnings Launcher)_
+
+- [x] 27. Create macOS launchd automation
+  - Create setup-macos-automation.sh script to generate launchd plist
+  - Configure launchd to start DailyEarnings.kt at 3:55 AM PST daily
+  - Configure launchd to kill the process at 8:10 PM PST daily
+  - Add control script for start/stop/status of launchd service
+  - Ensure daily log files are created in daily-earnings-data/ with date naming
+  - _Requirements: FR-13 (Daily Automated Earnings Launcher)_
+
+### Phase 11: Advanced Features and Optimization
+
+- [ ] 33. Implement ticker filtering cost optimization
   - Add dynamic ticker management with focus stock prioritization
   - Implement smart ticker selection based on market conditions and user preferences
   - Create adaptive filtering: full focus stocks during market hours, reduced after hours
@@ -246,7 +306,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - _Requirements: NFR-3 (cost optimization), NFR-1 (performance)_
   - _Based on research: 40-50x bandwidth reduction with ticker filtering_
 
-- [ ] 23. Add intelligent signal generation
+- [ ] 34. Add intelligent signal generation
   - Implement earnings signal generation: BUY (eps_beat + revenue_beat), SELL (major_miss), HOLD (mixed)
   - Create news sentiment analysis for breaking news signal classification
   - Add analyst insights signal generation based on rating changes and price targets
@@ -254,7 +314,7 @@ The implementation follows a test-driven approach with clear milestones and succ
   - Create signal validation and backtesting framework
   - _Requirements: FR-2 (signal generation), FR-7 (confidence scoring)_
 
-- [ ] 24. Create comprehensive integration testing
+- [ ] 35. Create comprehensive integration testing
   - Add end-to-end integration tests with real Benzinga API connections
   - Create load testing for high-volume scenarios (earnings season, market volatility)
   - Implement chaos engineering tests for network failures and API outages
@@ -279,19 +339,38 @@ The implementation follows a test-driven approach with clear milestones and succ
 - ✅ Data validation catches all invalid messages without false positives
 - ✅ Event classification accurately categorizes events by message type and focus stocks
 
-### Phase 4 Success Criteria 🚨 URGENT PRIORITY
+### Phase 4 Success Criteria 🚨 URGENT PRIORITY (Configuration-Driven DI)
+- ❌ **TODO**: Application class is config-agnostic and uses only BenzingaClient interface
+- ❌ **TODO**: TerminalStreamer class is config-agnostic and passes stocks to BenzingaClient
+- ❌ **TODO**: BenzingaClient handles all configuration logic internally with proper fallbacks
+- ❌ **TODO**: Main function has no direct BenzingaConfig dependencies
+- ❌ **TODO**: EarningsSignalGenerator is properly injected via Koin DI
+
+### Phase 5 Success Criteria 🚨 URGENT PRIORITY (WebSocket Implementation)
 - ❌ **TODO**: Calendar Earnings WebSocket Stream connected with 1-3 second delivery
 - ❌ **TODO**: News WebSocket Stream connected with 1-5 second delivery  
 - ❌ **TODO**: Analyst Insights WebSocket Stream connected with 2-8 second delivery
 - ❌ **TODO**: Ticker filtering implemented for 40-50x bandwidth reduction
 - ❌ **TODO**: Instant signal generation for earnings beats/misses
 
-### Phase 5 Success Criteria 🔄 NEXT PRIORITY
+### Phase 6 Success Criteria 🔄 NEXT PRIORITY (REST Fallback)
 - ❌ **TODO**: Calendar REST API for pre-computation and fallback
 - ❌ **TODO**: News REST API for historical context and WebSocket fallback
 - ❌ **TODO**: Intelligent fallback strategy with automatic WebSocket reconnection
 
-### Phase 6 Success Criteria ✅ COMPLETED
+### Phase 7 Success Criteria 🔄 NEXT PRIORITY (Event Publishing)
+- ❌ **TODO**: Integration with Stock Adaptors AI System event bus
+- ❌ **TODO**: Event transformation to standardized MarketEvent format
+- ❌ **TODO**: System-wide monitoring integration via Micrometer
+- ❌ **TODO**: End-to-end integration testing with Event Router component
+
+### Phase 10 Success Criteria 🔄 NEXT PRIORITY (Daily Automated Earnings Launcher)
+- ❌ **TODO**: DailyEarnings.kt fetches today's earnings stocks and starts TerminalStreamer
+- ❌ **TODO**: Daily log files created as daily-earnings-data/earnings_YYYY-MM-DD.log
+- ❌ **TODO**: launchd automatically starts process at 3:55 AM PST and kills at 8:10 PM PST
+- ❌ **TODO**: If getStocksScheduledForEarnings fails, TerminalStreamer starts with empty list (uses config defaults)
+
+### Phase 9 Success Criteria ✅ COMPLETED (Production Readiness)
 - ✅ Memory usage remains stable under sustained load
 - ✅ Coroutine optimization achieves target performance metrics
 - ✅ **Unit Test Coverage**: ApiKeyValidationTest.kt validates API key format and connectivity
@@ -304,12 +383,6 @@ The implementation follows a test-driven approach with clear milestones and succ
   - REST API functionality testing (earnings calendar)
 - ✅ Container deployment works in production environment
 - ✅ Security hardening implemented with secure credential management
-
-### Phase 7 Success Criteria 🔄 NEXT PRIORITY
-- ❌ **TODO**: Integration with Stock Adaptors AI System event bus
-- ❌ **TODO**: Event transformation to standardized MarketEvent format
-- ❌ **TODO**: System-wide monitoring integration via Micrometer
-- ❌ **TODO**: End-to-end integration testing with Event Router component
 
 ## Current Status Summary
 
@@ -326,20 +399,27 @@ The implementation follows a test-driven approach with clear milestones and succ
 - Production-ready containerization with Docker and deployment scripts
 - Security hardening with secure credential management
 
-**🚨 URGENT PRIORITY (Phase 4 - WebSocket Implementation):**
+**🚨 URGENT PRIORITY (Phase 4 - Configuration-Driven DI Refactoring):**
+- **Application Class**: Remove BenzingaConfig dependency, use only BenzingaClient interface
+- **TerminalStreamer Class**: Remove BenzingaConfig dependency, pass stocks to BenzingaClient
+- **BenzingaClient Enhancement**: Add config-aware connect() methods with fallback logic
+- **Main Function**: Remove direct config access, rely on Koin initialization
+- **EarningsSignalGenerator**: Move to dependency injection instead of manual instantiation
+
+**🚨 URGENT PRIORITY (Phase 5 - WebSocket Implementation):**
 - **Calendar Earnings WebSocket**: Connect to `wss://api.benzinga.com/api/v2.1/calendar/earnings/stream`
 - **News WebSocket**: Connect to `wss://api.benzinga.com/api/v1/news/stream`
 - **Analyst Insights WebSocket**: Connect to `wss://api.benzinga.com/api/v1/analyst-insights/stream`
 - **Ticker Filtering**: Implement server-side filtering for 40-50x bandwidth reduction
 - **Signal Generation**: Instant BUY/SELL/HOLD signals from earnings and news data
 
-**🔄 NEXT PRIORITY (Phase 5 - REST Fallback):**
+**🔄 NEXT PRIORITY (Phase 6 - REST Fallback):**
 - Calendar REST API for pre-computation and historical analysis
 - News REST API for WebSocket fallback and pattern training
 - Intelligent fallback strategy with automatic reconnection
 
 **🎯 CRITICAL PATH:**
-Phase 4 WebSocket implementation → Phase 5 REST fallback → Phase 6 Kafka integration → System integration
+Phase 4 Config-Driven DI → Phase 5 WebSocket implementation → Phase 6 REST fallback → Phase 7 Kafka integration → System integration
 
 **📊 PERFORMANCE TARGETS (Based on Research):**
 - **Benzinga Delivery**: 1-5 seconds (confirmed from documentation)
@@ -381,7 +461,7 @@ export BENZINGA_API_KEY="your-api-key-here"
 ./gradlew check
 
 # Validate API key before running tests
-./test-api-key.sh
+./scripts/test-api-key.sh
 
 # Run integration tests with verbose logging
 ./scripts/run-integration-tests.sh

@@ -10,9 +10,10 @@ import kotlinx.datetime.LocalDate
 interface BenzingaClient {
     
     /**
-     * Connect to Benzinga WebSocket streams for the specified focus stocks
+     * Connect to Benzinga WebSocket streams
+     * @param focusStocks Optional stock list - if null/empty, uses config.focusStocks
      */
-    suspend fun connect(focusStocks: List<String>): Result<Unit>
+    suspend fun connect(focusStocks: List<String>? = null): Result<Unit>
     
     /**
      * Disconnect from all WebSocket streams
@@ -58,6 +59,30 @@ interface BenzingaClient {
      * @return Result containing QuoteData with current price information
      */
     suspend fun getCurrentPrice(symbol: String): Result<QuoteData>
+    
+    /**
+     * Fetch guidance data from Benzinga Calendar Guidance API
+     * @param symbols List of stock symbols (max 50)
+     * @param dateFrom Optional start date for guidance data
+     * @param dateTo Optional end date for guidance data
+     * @param importance Optional importance level filter (0-5)
+     * @param pageSize Optional page size (max 1000)
+     * @return Result containing list of guidance data
+     */
+    suspend fun fetchGuidanceData(
+        symbols: List<String>,
+        dateFrom: LocalDate? = null,
+        dateTo: LocalDate? = null,
+        importance: Int? = null,
+        pageSize: Int = 100
+    ): Result<List<CalendarGuidanceData>>
+    
+    /**
+     * Get list of stock symbols scheduled for earnings announcements on a specific date
+     * @param date The date to query for earnings announcements (YYYY-MM-DD format)
+     * @return Result containing list of stock symbols scheduled for earnings on the given date
+     */
+    suspend fun getStocksScheduledForEarnings(date: LocalDate): Result<List<String>>
 }
 
 /**

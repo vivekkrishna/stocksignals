@@ -6,6 +6,7 @@ import com.benzinga.client.ConnectionMetrics
 import com.benzinga.models.*
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.should
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import kotlinx.coroutines.flow.Flow
@@ -20,13 +21,21 @@ import kotlin.time.Duration
  * Mock BenzingaClient for testing negative EPS scenarios
  */
 class MockBenzingaClientForNegativeEps : BenzingaClient {
-    override suspend fun connect(focusStocks: List<String>): Result<Unit> = Result.success(Unit)
+    override suspend fun connect(focusStocks: List<String>?): Result<Unit> = Result.success(Unit)
     override suspend fun disconnect(): Result<Unit> = Result.success(Unit)
     override fun subscribeToNews(): Flow<NewsMessage> = emptyFlow()
     override fun subscribeToEarnings(): Flow<EarningsMessage> = emptyFlow()
     override suspend fun fetchEarningsCalendar(symbols: List<String>, dateFrom: LocalDate): Result<List<CalendarEvent>> = Result.success(emptyList())
     override fun getConnectionHealth(): ConnectionHealth = ConnectionHealth(true, true, true, Clock.System.now())
     override fun getMetrics(): ConnectionMetrics = ConnectionMetrics(1, 0, 0, 0, 0.0, Duration.ZERO, "mock")
+    
+    override suspend fun fetchGuidanceData(
+        symbols: List<String>,
+        dateFrom: kotlinx.datetime.LocalDate?,
+        dateTo: kotlinx.datetime.LocalDate?,
+        importance: Int?,
+        pageSize: Int
+    ): Result<List<CalendarGuidanceData>> = Result.success(emptyList())
     
     override suspend fun getCurrentPrice(symbol: String): Result<QuoteData> {
         return Result.success(
@@ -40,6 +49,8 @@ class MockBenzingaClientForNegativeEps : BenzingaClient {
             )
         )
     }
+    
+    override suspend fun getStocksScheduledForEarnings(date: kotlinx.datetime.LocalDate): Result<List<String>> = Result.success(emptyList())
 }
 
 /**

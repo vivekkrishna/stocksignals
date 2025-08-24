@@ -10,6 +10,8 @@ import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.should
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.shouldNotBe
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
@@ -22,13 +24,23 @@ import kotlin.time.Duration
  * Mock BenzingaClient for testing
  */
 class MockBenzingaClient : BenzingaClient {
-    override suspend fun connect(focusStocks: List<String>): Result<Unit> = Result.success(Unit)
+    override suspend fun connect(focusStocks: List<String>?): Result<Unit> = Result.success(Unit)
     override suspend fun disconnect(): Result<Unit> = Result.success(Unit)
     override fun subscribeToNews(): Flow<NewsMessage> = emptyFlow()
     override fun subscribeToEarnings(): Flow<EarningsMessage> = emptyFlow()
     override suspend fun fetchEarningsCalendar(symbols: List<String>, dateFrom: LocalDate): Result<List<CalendarEvent>> = Result.success(emptyList())
     override fun getConnectionHealth(): ConnectionHealth = ConnectionHealth(true, true, true, Clock.System.now())
     override fun getMetrics(): ConnectionMetrics = ConnectionMetrics(1, 0, 0, 0, 0.0, Duration.ZERO, "mock")
+    
+    override suspend fun fetchGuidanceData(
+        symbols: List<String>,
+        dateFrom: kotlinx.datetime.LocalDate?,
+        dateTo: kotlinx.datetime.LocalDate?,
+        importance: Int?,
+        pageSize: Int
+    ): Result<List<CalendarGuidanceData>> = Result.success(emptyList())
+    
+    override suspend fun getStocksScheduledForEarnings(date: kotlinx.datetime.LocalDate): Result<List<String>> = Result.success(emptyList())
     
     override suspend fun getCurrentPrice(symbol: String): Result<QuoteData> {
         // Return mock price data based on symbol
@@ -347,12 +359,17 @@ class EarningsSignalGeneratorTest : FunSpec({
             val signal = runBlocking { signalGenerator.generateSignal(earningsMessage) }
             
             signal.action shouldBe SignalAction.HOLD
-            signal.confidence shouldBeLessThan 0.75
+            signal.confidence shouldBe 0.0 // Should be exactly 0.0 for no data
             signal.symbol shouldBe "MSFT"
-            signal.reasoning should { it.contains("HOLD at $380.90", ignoreCase = true) }
+            signal.reasoning shouldBe "No earnings data available - EPS and Revenue are both empty"
+            signal.earningsData.epsActual shouldBe null
+            signal.earningsData.epsEstimate shouldBe null
+            signal.earningsData.revenueActual shouldBe null
+            signal.earningsData.revenueEstimate shouldBe null
             signal.metadata.importance shouldBe 5 // MSFT is mega cap
+            signal.metadata.signalScore shouldBe 0.0
             signal.metadata.processingTimeMs shouldBeLessThan 100
-            signal.priceData?.currentPrice shouldBe "380.90"
+            signal.priceData shouldBe null // No price data fetched for empty earnings
         }
     }
     
@@ -471,12 +488,18 @@ class EarningsSignalGeneratorTest : FunSpec({
             
             val signal = runBlocking { signalGenerator.generateSignal(earningsMessage) }
             
-            // Should return HOLD signal on insufficient data
+            // Should return HOLD signal on insufficient data with no price data fetched
             signal.action shouldBe SignalAction.HOLD
             signal.symbol shouldBe "ERROR"
-            signal.confidence should { it >= 0.0 }
+            signal.confidence shouldBe 0.0 // Should be exactly 0.0 for no data
+            signal.reasoning shouldBe "No earnings data available - EPS and Revenue are both empty"
+            signal.earningsData.epsActual shouldBe null
+            signal.earningsData.epsEstimate shouldBe null
+            signal.earningsData.revenueActual shouldBe null
+            signal.earningsData.revenueEstimate shouldBe null
             signal.metadata.processingTimeMs shouldBeLessThan 100
-            signal.priceData?.currentPrice shouldBe "100.00" // Mock price for unknown symbol
+            signal.metadata.signalScore shouldBe 0.0
+            signal.priceData shouldBe null // No price data fetched for empty earnings
         }
     }
 })

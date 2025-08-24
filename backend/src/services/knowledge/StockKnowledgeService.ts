@@ -7,130 +7,130 @@ import { DataPoint, AggregatedDataPoint } from '@stock-trading-assistant/common-
  */
 @injectable()
 export class StockKnowledgeService {
-  private openSearchClient: any; // TODO: Add OpenSearch client
-  private bedrockClient: any;    // TODO: Add Bedrock client
+    private openSearchClient: any; // TODO: Add OpenSearch client
+    private bedrockClient: any;    // TODO: Add Bedrock client
 
-  /**
-   * Process incoming news/data and store in stock-specific knowledge base
-   */
-  async ingestNewsData(stockSymbol: string, dataPoint: DataPoint): Promise<void> {
-    try {
-      // Create stock-specific index if it doesn't exist
-      await this.ensureStockIndex(stockSymbol);
+    /**
+     * Process incoming news/data and store in stock-specific knowledge base
+     */
+    async ingestNewsData(stockSymbol: string, dataPoint: DataPoint): Promise<void> {
+        try {
+            // Create stock-specific index if it doesn't exist
+            await this.ensureStockIndex(stockSymbol);
 
-      // Process and enrich the data
-      const enrichedData = await this.enrichNewsData(dataPoint);
+            // Process and enrich the data
+            const enrichedData = await this.enrichNewsData(dataPoint);
 
-      // Store in OpenSearch with stock-specific index
-      await this.storeInKnowledgeBase(stockSymbol, enrichedData);
+            // Store in OpenSearch with stock-specific index
+            await this.storeInKnowledgeBase(stockSymbol, enrichedData);
 
-      console.log(`📚 Stored news data for ${stockSymbol} in knowledge base`);
-    } catch (error) {
-      console.error(`❌ Failed to ingest news data for ${stockSymbol}:`, error);
+            console.log(`📚 Stored news data for ${stockSymbol} in knowledge base`);
+        } catch (error) {
+            console.error(`❌ Failed to ingest news data for ${stockSymbol}:`, error);
+        }
     }
-  }
 
-  /**
-   * Query stock-specific knowledge base for AI analysis
-   */
-  async queryStockContext(stockSymbol: string, query: string, limit: number = 10): Promise<any[]> {
-    try {
-      const indexName = this.getStockIndexName(stockSymbol);
-      
-      // Search OpenSearch for relevant historical context
-      const searchResults = await this.searchKnowledgeBase(indexName, query, limit);
-      
-      return searchResults;
-    } catch (error) {
-      console.error(`❌ Failed to query knowledge base for ${stockSymbol}:`, error);
-      return [];
+    /**
+     * Query stock-specific knowledge base for AI analysis
+     */
+    async queryStockContext(stockSymbol: string, query: string, limit: number = 10): Promise<any[]> {
+        try {
+            const indexName = this.getStockIndexName(stockSymbol);
+
+            // Search OpenSearch for relevant historical context
+            const searchResults = await this.searchKnowledgeBase(indexName, query, limit);
+
+            return searchResults;
+        } catch (error) {
+            console.error(`❌ Failed to query knowledge base for ${stockSymbol}:`, error);
+            return [];
+        }
     }
-  }
 
-  /**
-   * Generate AI-enhanced analysis using historical context
-   */
-  async generateEnhancedAnalysis(
-    stockSymbol: string, 
-    currentSignal: any, 
-    historicalContext: any[]
-  ): Promise<string> {
-    try {
-      // Prepare context for Bedrock
-      const contextPrompt = this.buildContextPrompt(stockSymbol, currentSignal, historicalContext);
-      
-      // Call Bedrock for AI analysis
-      const analysis = await this.callBedrockAnalysis(contextPrompt);
-      
-      return analysis;
-    } catch (error) {
-      console.error(`❌ Failed to generate enhanced analysis for ${stockSymbol}:`, error);
-      return 'Analysis unavailable';
+    /**
+     * Generate AI-enhanced analysis using historical context
+     */
+    async generateEnhancedAnalysis(
+        stockSymbol: string,
+        currentSignal: any,
+        historicalContext: any[]
+    ): Promise<string> {
+        try {
+            // Prepare context for Bedrock
+            const contextPrompt = this.buildContextPrompt(stockSymbol, currentSignal, historicalContext);
+
+            // Call Bedrock for AI analysis
+            const analysis = await this.callBedrockAnalysis(contextPrompt);
+
+            return analysis;
+        } catch (error) {
+            console.error(`❌ Failed to generate enhanced analysis for ${stockSymbol}:`, error);
+            return 'Analysis unavailable';
+        }
     }
-  }
 
-  /**
-   * Ensure stock-specific OpenSearch index exists
-   */
-  private async ensureStockIndex(stockSymbol: string): Promise<void> {
-    const indexName = this.getStockIndexName(stockSymbol);
-    
-    // TODO: Check if index exists, create if not
-    // Index mapping should include:
-    // - timestamp, symbol, source, content, sentiment, entities, etc.
-    
-    console.log(`📊 Ensured knowledge base index exists: ${indexName}`);
-  }
+    /**
+     * Ensure stock-specific OpenSearch index exists
+     */
+    private async ensureStockIndex(stockSymbol: string): Promise<void> {
+        const indexName = this.getStockIndexName(stockSymbol);
 
-  /**
-   * Enrich news data with additional metadata
-   */
-  private async enrichNewsData(dataPoint: DataPoint): Promise<any> {
-    return {
-      ...dataPoint,
-      // Add enrichment fields
-      processed_at: new Date(),
-      content_hash: this.generateContentHash(dataPoint),
-      entities: await this.extractEntities(dataPoint),
-      sentiment: await this.analyzeSentiment(dataPoint),
-      keywords: await this.extractKeywords(dataPoint),
-      category: this.categorizeNews(dataPoint)
-    };
-  }
+        // TODO: Check if index exists, create if not
+        // Index mapping should include:
+        // - timestamp, symbol, source, content, sentiment, entities, etc.
 
-  /**
-   * Store enriched data in OpenSearch
-   */
-  private async storeInKnowledgeBase(stockSymbol: string, enrichedData: any): Promise<void> {
-    const indexName = this.getStockIndexName(stockSymbol);
-    
-    // TODO: Implement OpenSearch indexing
-    console.log(`💾 Storing data in ${indexName}:`, {
-      timestamp: enrichedData.timestamp,
-      source: enrichedData.source,
-      type: enrichedData.type
-    });
-  }
+        console.log(`📊 Ensured knowledge base index exists: ${indexName}`);
+    }
 
-  /**
-   * Search knowledge base for relevant context
-   */
-  private async searchKnowledgeBase(indexName: string, query: string, limit: number): Promise<any[]> {
-    // TODO: Implement OpenSearch query
-    // Should search by:
-    // - Semantic similarity (vector search)
-    // - Keyword matching
-    // - Time-based relevance
-    // - Source reliability
-    
-    return [];
-  }
+    /**
+     * Enrich news data with additional metadata
+     */
+    private async enrichNewsData(dataPoint: DataPoint): Promise<any> {
+        return {
+            ...dataPoint,
+            // Add enrichment fields
+            processed_at: new Date(),
+            content_hash: this.generateContentHash(dataPoint),
+            entities: await this.extractEntities(dataPoint),
+            sentiment: await this.analyzeSentiment(dataPoint),
+            keywords: await this.extractKeywords(dataPoint),
+            category: this.categorizeNews(dataPoint)
+        };
+    }
 
-  /**
-   * Build context prompt for Bedrock AI
-   */
-  private buildContextPrompt(stockSymbol: string, currentSignal: any, historicalContext: any[]): string {
-    return `
+    /**
+     * Store enriched data in OpenSearch
+     */
+    private async storeInKnowledgeBase(stockSymbol: string, enrichedData: any): Promise<void> {
+        const indexName = this.getStockIndexName(stockSymbol);
+
+        // TODO: Implement OpenSearch indexing
+        console.log(`💾 Storing data in ${indexName}:`, {
+            timestamp: enrichedData.timestamp,
+            source: enrichedData.source,
+            type: enrichedData.type
+        });
+    }
+
+    /**
+     * Search knowledge base for relevant context
+     */
+    private async searchKnowledgeBase(indexName: string, query: string, limit: number): Promise<any[]> {
+        // TODO: Implement OpenSearch query
+        // Should search by:
+        // - Semantic similarity (vector search)
+        // - Keyword matching
+        // - Time-based relevance
+        // - Source reliability
+
+        return [];
+    }
+
+    /**
+     * Build context prompt for Bedrock AI
+     */
+    private buildContextPrompt(stockSymbol: string, currentSignal: any, historicalContext: any[]): string {
+        return `
 Analyze the following trading signal for ${stockSymbol} using historical context:
 
 CURRENT SIGNAL:
@@ -147,62 +147,62 @@ Please provide:
 
 Response should be concise and actionable for traders.
 `;
-  }
+    }
 
-  /**
-   * Call Bedrock for AI analysis
-   */
-  private async callBedrockAnalysis(prompt: string): Promise<string> {
-    // TODO: Implement Bedrock API call
-    // Use Claude or other model for analysis
-    
-    return 'Enhanced AI analysis based on historical context';
-  }
+    /**
+     * Call Bedrock for AI analysis
+     */
+    private async callBedrockAnalysis(prompt: string): Promise<string> {
+        // TODO: Implement Bedrock API call
+        // Use Claude or other model for analysis
 
-  /**
-   * Generate stock-specific index name
-   */
-  private getStockIndexName(stockSymbol: string): string {
-    return `stock-knowledge-${stockSymbol.toLowerCase()}`;
-  }
+        return 'Enhanced AI analysis based on historical context';
+    }
 
-  /**
-   * Generate content hash for deduplication
-   */
-  private generateContentHash(dataPoint: DataPoint): string {
-    // TODO: Implement content hashing
-    return 'hash123';
-  }
+    /**
+     * Generate stock-specific index name
+     */
+    private getStockIndexName(stockSymbol: string): string {
+        return `stock-knowledge-${stockSymbol.toLowerCase()}`;
+    }
 
-  /**
-   * Extract entities from news content
-   */
-  private async extractEntities(dataPoint: DataPoint): Promise<string[]> {
-    // TODO: Implement entity extraction (companies, people, products)
-    return [];
-  }
+    /**
+     * Generate content hash for deduplication
+     */
+    private generateContentHash(dataPoint: DataPoint): string {
+        // TODO: Implement content hashing
+        return 'hash123';
+    }
 
-  /**
-   * Analyze sentiment of news content
-   */
-  private async analyzeSentiment(dataPoint: DataPoint): Promise<number> {
-    // TODO: Implement sentiment analysis (-1 to 1)
-    return 0;
-  }
+    /**
+     * Extract entities from news content
+     */
+    private async extractEntities(dataPoint: DataPoint): Promise<string[]> {
+        // TODO: Implement entity extraction (companies, people, products)
+        return [];
+    }
 
-  /**
-   * Extract keywords from content
-   */
-  private async extractKeywords(dataPoint: DataPoint): Promise<string[]> {
-    // TODO: Implement keyword extraction
-    return [];
-  }
+    /**
+     * Analyze sentiment of news content
+     */
+    private async analyzeSentiment(dataPoint: DataPoint): Promise<number> {
+        // TODO: Implement sentiment analysis (-1 to 1)
+        return 0;
+    }
 
-  /**
-   * Categorize news type
-   */
-  private categorizeNews(dataPoint: DataPoint): string {
-    // TODO: Categorize as earnings, guidance, analyst, regulatory, etc.
-    return 'general';
-  }
+    /**
+     * Extract keywords from content
+     */
+    private async extractKeywords(dataPoint: DataPoint): Promise<string[]> {
+        // TODO: Implement keyword extraction
+        return [];
+    }
+
+    /**
+     * Categorize news type
+     */
+    private categorizeNews(dataPoint: DataPoint): string {
+        // TODO: Categorize as earnings, guidance, analyst, regulatory, etc.
+        return 'general';
+    }
 }

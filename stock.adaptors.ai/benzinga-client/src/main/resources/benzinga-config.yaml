@@ -1,27 +1,7 @@
-apiKey: ${BENZINGA_API_KEY}
+# API key is always loaded from BENZINGA_API_KEY environment variable for security
 focusStocks:
   # Today's earnings stocks (8/19/2025)
   - HD      # The Home Depot, Inc. (Pre-market)
-  - MDT     # Medtronic plc (Pre-market)
-  - KEYS    # Keysight Technologies, Inc. (Post-market)
-  - VIK     # Viking Holdings Ltd (Pre-market)
-  - AS      # Amer Sports, Inc. (Pre-market)
-  - XPEV    # XPeng Inc. (Pre-market)
-  - JHX     # James Hardie Industries plc (Post-market)
-  - ZTO     # ZTO Express (Cayman) Inc. (Post-market)
-  - TOL     # Toll Brothers, Inc. (Post-market)
-  - JKHY    # Jack Henry & Associates, Inc. (Post-market)
-  - PINC    # Premier, Inc. (Pre-market)
-  - LZB     # La-Z-Boy Incorporated (Post-market)
-  - OPRA    # Opera Limited (Pre-market)
-  - SFL     # SFL Corporation Ltd. (Pre-market)
-  - ITRN    # Ituran Location and Control Ltd. (During-market)
-  - AUNA    # Auna S.A. (Post-market)
-  - EARN    # Ellington Credit Company (Post-market)
-  - CCIF    # Carlyle Credit Income Fund (Post-market)
-  - FLNT    # Fluent, Inc. (Post-market)
-  - SNAL    # Snail, Inc. (Post-market)
-  - EVGN    # Evogene Ltd. (Post-market)
 streams:
   news:
     enabled: false  # Disabled temporarily - use REST API instead

@@ -128,12 +128,45 @@ data class CalendarEvent(
 )
 
 /**
- * Guidance information from earnings
+ * Guidance information from earnings (simple version for earnings messages)
  */
 @Serializable
 data class GuidanceData(
     val epsGuidance: String? = null,
     val revenueGuidance: String? = null
+)
+
+/**
+ * Comprehensive guidance data from Benzinga Calendar Guidance API
+ */
+@Serializable
+data class CalendarGuidanceData(
+    val id: String,
+    val date: LocalDate,
+    val time: String? = null,
+    val ticker: String,
+    val exchange: String? = null,
+    val name: String? = null,
+    val currency: String = "USD",
+    val period: String, // Q1, Q2, Q3, Q4, FY
+    val periodYear: Int,
+    val prelim: String? = null, // Y or N
+    val isPrimary: String? = null, // Y, N, or All
+    val epsType: String? = null, // Adj, GAAP, FFO
+    @Contextual val epsGuidanceEst: BigDecimal? = null,
+    @Contextual val epsGuidanceMax: BigDecimal? = null,
+    @Contextual val epsGuidanceMin: BigDecimal? = null,
+    @Contextual val epsGuidancePriorMax: BigDecimal? = null,
+    @Contextual val epsGuidancePriorMin: BigDecimal? = null,
+    @Contextual val revenueGuidanceEst: BigDecimal? = null,
+    @Contextual val revenueGuidanceMax: BigDecimal? = null,
+    @Contextual val revenueGuidanceMin: BigDecimal? = null,
+    @Contextual val revenueGuidancePriorMax: BigDecimal? = null,
+    @Contextual val revenueGuidancePriorMin: BigDecimal? = null,
+    val revenueType: String? = null, // Adj, GAAP, FFO
+    val importance: Int = 0, // 0-5
+    val notes: String? = null,
+    val updated: Long? = null // Unix timestamp
 )
 
 /**
@@ -200,6 +233,54 @@ data class QuoteInfo(
     val tradingHalted: Boolean = false,
     val date: String? = null,
     val previousCloseDate: String? = null
+)
+
+/**
+ * Benzinga API guidance response wrapper
+ */
+@Serializable
+data class GuidanceResponse(
+    val guidance: List<CalendarGuidanceData>
+)
+
+/**
+ * Benzinga API earnings calendar response wrapper
+ */
+@Serializable
+data class EarningsCalendarResponse(
+    val earnings: List<EarningsCalendarItem>
+)
+
+/**
+ * Individual earnings calendar item from Benzinga API
+ */
+@Serializable
+data class EarningsCalendarItem(
+    val id: String,
+    val date: String, // YYYY-MM-DD format
+    val dateConfirmed: String? = null, // "1" or "0"
+    val time: String? = null, // HH:MM:SS format
+    val ticker: String,
+    val exchange: String? = null,
+    val name: String? = null,
+    val currency: String = "USD",
+    val period: String? = null, // Q1, Q2, Q3, Q4, FY, H1, H2
+    val periodYear: Int? = null,
+    val epsType: String? = null, // Adj, GAAP, FFO
+    val eps: String? = null, // Actual EPS
+    val epsEst: String? = null, // EPS estimate
+    val epsPrior: String? = null, // Prior period EPS
+    val epsSurprise: String? = null, // EPS surprise
+    val epsSurprisePercent: String? = null, // EPS surprise percentage
+    val revenueType: String? = null, // Adj, GAAP, FFO
+    val revenue: String? = null, // Actual revenue
+    val revenueEst: String? = null, // Revenue estimate
+    val revenuePrior: String? = null, // Prior period revenue
+    val revenueSurprise: String? = null, // Revenue surprise
+    val revenueSurprisePercent: String? = null, // Revenue surprise percentage
+    val importance: Int = 0, // 0-5 importance level
+    val notes: String? = null,
+    val updated: Long? = null // Unix timestamp
 )
 
 /**

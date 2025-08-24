@@ -11,6 +11,20 @@ repositories {
     mavenCentral()
 }
 
+// Separate integration test source set
+sourceSets {
+    create("integTest") {
+        kotlin.srcDir("src/integTest/kotlin")
+        resources.srcDir("src/integTest/resources")
+        compileClasspath += sourceSets.main.get().output
+        runtimeClasspath += sourceSets.main.get().output
+    }
+}
+
+val integTestImplementation by configurations.getting {
+    extendsFrom(configurations.testImplementation.get())
+}
+
 dependencies {
     // Ktor Client
     implementation("io.ktor:ktor-client-core:2.3.4")
@@ -31,10 +45,6 @@ dependencies {
     // Dependency Injection
     implementation("io.insert-koin:koin-core:3.4.3")
     
-    // AWS SDK for Kotlin (commented out for now - not available in Maven Central)
-    // implementation("aws.sdk.kotlin:secretsmanager:0.34.0")
-    // implementation("aws.sdk.kotlin:aws-core:0.34.0")
-    
     // Logging
     implementation("ch.qos.logback:logback-classic:1.4.11")
     implementation("io.github.microutils:kotlin-logging-jvm:3.0.5")
@@ -53,20 +63,10 @@ dependencies {
     // Integration Testing
     testImplementation("org.testcontainers:junit-jupiter:1.19.0")
     testImplementation("io.kotest.extensions:kotest-extensions-testcontainers:2.0.2")
-}
-
-// Separate integration test source set
-sourceSets {
-    create("integTest") {
-        kotlin.srcDir("src/integTest/kotlin")
-        resources.srcDir("src/integTest/resources")
-        compileClasspath += sourceSets.main.get().output + sourceSets.test.get().output
-        runtimeClasspath += sourceSets.main.get().output + sourceSets.test.get().output
-    }
-}
-
-val integTestImplementation by configurations.getting {
-    extendsFrom(configurations.testImplementation.get())
+    
+    // Koin testing for integration tests
+    "integTestImplementation"("io.insert-koin:koin-test:3.4.3")
+    "integTestImplementation"("io.insert-koin:koin-test-junit5:3.4.3")
 }
 
 tasks.withType<Test> {
@@ -91,6 +91,16 @@ task<Test>("integrationTest") {
     
     systemProperty("BENZINGA_API_KEY", System.getenv("BENZINGA_API_KEY") ?: "")
     systemProperty("kotest.framework.timeout", "120000") // 2 minutes for integration tests
+    
+    // Enable test output
+    testLogging {
+        events("passed", "skipped", "failed", "standardOut", "standardError")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStandardStreams = true
+    }
+    
+    // Force tests to run (disable caching for integration tests)
+    outputs.upToDateWhen { false }
 }
 
 tasks.named("check") {
@@ -126,4 +136,17 @@ tasks.register<JavaExec>("tomorrowEarnings") {
     group = "application"
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass.set("com.benzinga.ApplicationKt")
+}
+
+// Daily Earnings Launcher task
+tasks.register<JavaExec>("dailyEarnings") {
+    description = "Launch daily earnings monitoring with today's earnings stocks"
+    group = "application"
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass.set("com.benzinga.DailyEarningsKt")
+    
+    // Ensure daily-earnings-data directory exists
+    doFirst {
+        File("daily-earnings-data").mkdirs()
+    }
 }

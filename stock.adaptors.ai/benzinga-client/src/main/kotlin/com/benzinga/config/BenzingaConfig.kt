@@ -9,7 +9,7 @@ import kotlin.time.Duration.Companion.seconds
  */
 @Serializable
 data class BenzingaConfig(
-    val apiKey: String,
+    val apiKey: String = "", // Will be overridden from environment variable
     val focusStocks: List<String> = listOf("AAPL", "TSLA", "NVDA"),
     val streams: StreamConfig = StreamConfig(),
     val connection: ConnectionConfig = ConnectionConfig()

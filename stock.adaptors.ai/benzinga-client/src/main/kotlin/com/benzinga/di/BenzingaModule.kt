@@ -4,6 +4,7 @@ import com.benzinga.client.BenzingaClient
 import com.benzinga.client.BenzingaClientImpl
 import com.benzinga.config.BenzingaConfig
 import com.benzinga.config.ConfigLoader
+import com.benzinga.signals.EarningsSignalGenerator
 import io.ktor.client.*
 import io.ktor.client.engine.cio.*
 import io.ktor.client.plugins.contentnegotiation.*
@@ -78,5 +79,20 @@ val benzingaModule = module {
             httpClient = get(),
             config = get()
         )
+    }
+    
+    // Signal generator as injectable dependency
+    single<EarningsSignalGenerator> {
+        EarningsSignalGenerator(get<BenzingaClient>())
+    }
+    
+    // Terminal streamer as injectable dependency
+    single<com.benzinga.streaming.TerminalStreamer> {
+        com.benzinga.streaming.TerminalStreamer()
+    }
+    
+    // Daily earnings launcher as injectable dependency
+    single<com.benzinga.DailyEarnings> {
+        com.benzinga.DailyEarnings()
     }
 }

@@ -134,6 +134,44 @@ The client serves as Component A in the overall system architecture, providing t
 3. WHEN logging THEN sensitive information SHALL be redacted from log messages
 4. WHEN handling errors THEN API credentials SHALL not be exposed in error messages
 
+### Requirement 12: Configuration-Driven Dependency Injection
+
+**User Story:** As a developer, I want the application to use BenzingaConfig through dependency injection instead of hard-coded values, so that the application is truly configuration-driven and maintainable.
+
+#### Acceptance Criteria
+
+1. WHEN the Application class runs THEN it SHALL inject and use BenzingaConfig to get focusStocks instead of hard-coded lists
+2. WHEN the TerminalStreamer class runs THEN it SHALL inject BenzingaConfig and use config.focusStocks as default when no command line arguments are provided
+3. WHEN command line arguments specify stocks THEN they SHALL override the config.focusStocks
+4. WHEN no command line arguments are provided THEN the application SHALL fall back to config.focusStocks
+5. WHEN subscribing to streams THEN the application SHALL use config.streams.earnings.enabled and config.streams.earnings.url from injected config
+6. WHEN connecting to WebSocket THEN the client SHALL use config.connection timeout, reconnect, and heartbeat settings from injected config
+7. WHEN BenzingaConfig cannot be loaded THEN the application SHALL display clear error messages and exit gracefully
+8. WHEN focusStocks list is empty in config THEN the application SHALL use sensible defaults and log warnings
+
+### Requirement 13: Daily Automated Earnings Launcher
+
+**User Story:** As a trader, I want an automated daily launcher that starts earnings monitoring before pre-market opens and stops after post-market closes, so that I don't miss any earnings-related signals and don't waste resources running unnecessary processes overnight.
+
+#### Acceptance Criteria
+
+1. WHEN the DailyEarnings launcher starts THEN it SHALL calculate the current date in PST timezone
+2. WHEN the current time is 5 minutes before pre-market open (3:55 AM PST) THEN the system SHALL automatically start the earnings monitoring process
+3. WHEN starting the monitoring process THEN it SHALL call getStocksScheduledForEarnings for the current date
+4. WHEN getStocksScheduledForEarnings returns results THEN the system SHALL use those stock symbols as focus stocks for the Terminal streamer
+5. WHEN starting the monitoring process THEN it SHALL launch the Terminal streamer with the earnings stocks as command line arguments to override default focus stocks
+6. WHEN launching the streamer THEN it SHALL redirect output to a daily log file named "earnings_{current_date}.log" in the benzinga-client/daily-earnings-data directory
+7. WHEN the current time reaches 10 minutes after post-market close (8:10 PM PST) THEN the system SHALL automatically terminate the streaming process
+8. WHEN terminating the process THEN the system SHALL gracefully kill the gradlew streaming process
+9. WHEN the process is terminated THEN the system SHALL log the shutdown event with PST timestamp to both console and daily log file
+10. WHEN any error occurs during the scheduling process THEN the system SHALL log the error with detailed information to both console and daily log file
+11. WHEN the earnings API call fails THEN the system SHALL log the failure but continue with streaming using default focus stocks
+12. WHEN the streaming process fails to start THEN the system SHALL log the failure and retry once
+13. WHEN the DailyEarnings launcher starts THEN it SHALL use the existing BenzingaConfig and dependency injection setup
+14. WHEN calling getStocksScheduledForEarnings THEN it SHALL use the existing BenzingaClient implementation
+15. WHEN creating daily log files THEN the system SHALL ensure the benzinga-client/daily-earnings-data directory exists
+16. WHEN no earnings stocks are found for the current date THEN the system SHALL fall back to the default focus stocks from configuration
+
 ## Non-Functional Requirements
 
 ### NFR-1: Performance Requirements

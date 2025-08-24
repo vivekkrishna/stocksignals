@@ -147,6 +147,42 @@ class EarningsSignalGenerator(
             val revenue = earningsMessage.revenue
             val guidance = earningsMessage.guidance
             
+            // Skip signal generation if both EPS and Revenue data are missing (empty strings from WebSocket)
+            // This happens when the earnings message contains empty strings for eps and revenue fields
+            val hasEpsData = eps.actual != BigDecimal.ZERO || eps.estimate != BigDecimal.ZERO
+            val hasRevenueData = revenue.actual != BigDecimal.ZERO || revenue.estimate != BigDecimal.ZERO
+            
+            if (!hasEpsData && !hasRevenueData) {
+                logger.info { "Skipping signal generation for ${earningsMessage.symbol} - no EPS or Revenue data available" }
+                return EarningsSignal(
+                    symbol = earningsMessage.symbol,
+                    action = SignalAction.HOLD,
+                    confidence = 0.0,
+                    reasoning = "No earnings data available - EPS and Revenue are both empty",
+                    timestamp = kotlinx.datetime.Clock.System.now(),
+                    earningsData = EarningsSignalData(
+                        epsActual = null,
+                        epsEstimate = null,
+                        epsSurprisePercent = null,
+                        revenueActual = null,
+                        revenueEstimate = null,
+                        revenueSurprisePercent = null,
+                        hasGuidance = guidance != null,
+                        guidanceType = guidance?.let { analyzeGuidance(it).direction }
+                    ),
+                    priceData = null,
+                    metadata = SignalMetadata(
+                        epsSuprise = 0.0,
+                        revenueSuprise = 0.0,
+                        guidanceDirection = guidance?.let { analyzeGuidance(it).direction } ?: "none",
+                        importance = extractImportance(earningsMessage.symbol),
+                        signalScore = 0.0,
+                        processingTimeMs = (System.nanoTime() - startTime) / 1_000_000,
+                        priceDataAvailable = false
+                    )
+                )
+            }
+            
             // Extract key metrics
             val epsSuprise = eps.calculateSurprisePercent()?.toDouble() ?: 0.0
             val revenueSuprise = revenue.calculateSurprisePercent()?.toDouble() ?: 0.0
@@ -165,7 +201,8 @@ class EarningsSignalGenerator(
             )
             
             // Fetch current price data
-            val priceData = fetchCurrentPrice(earningsMessage.symbol)
+            val priceData: PriceSignalData? = null
+            // val priceData = fetchCurrentPrice(earningsMessage.symbol)
             
             // Apply risk management filters
             val filteredSignal = applyRiskFilters(primarySignal, earningsMessage)
@@ -240,6 +277,41 @@ class EarningsSignalGenerator(
                     priceDataAvailable = false
                 )
             )
+        }
+    }
+    
+    /**
+     * Generate trading signal only if meaningful earnings data is available
+     * Returns null when both EPS and Revenue data are empty/missing
+     * 
+     * This method is preferred for streaming applications where you don't want
+     * to display meaningless HOLD signals for empty earnings data.
+     * 
+     * @return EarningsSignal if meaningful data is available, null otherwise
+     */
+    suspend fun generateSignalOrNull(earningsMessage: EarningsMessage): EarningsSignal? {
+        val startTime = System.nanoTime()
+        
+        try {
+            val eps = earningsMessage.eps
+            val revenue = earningsMessage.revenue
+            val guidance = earningsMessage.guidance
+            
+            // Skip signal generation if both EPS and Revenue data are missing (empty strings from WebSocket)
+            val hasEpsData = eps.actual != BigDecimal.ZERO || eps.estimate != BigDecimal.ZERO
+            val hasRevenueData = revenue.actual != BigDecimal.ZERO || revenue.estimate != BigDecimal.ZERO
+            
+            if (!hasEpsData && !hasRevenueData) {
+                logger.info { "Skipping signal generation for ${earningsMessage.symbol} - no EPS or Revenue data available" }
+                return null
+            }
+            
+            // If we have meaningful data, delegate to the main generateSignal method
+            return generateSignal(earningsMessage)
+            
+        } catch (e: Exception) {
+            logger.error(e) { "Error generating signal for ${earningsMessage.symbol}" }
+            return null
         }
     }
     

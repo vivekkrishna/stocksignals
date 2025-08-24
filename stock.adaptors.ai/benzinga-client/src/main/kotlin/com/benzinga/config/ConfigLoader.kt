@@ -27,9 +27,12 @@ class ConfigLoader {
             val yamlContent = configFile.readText()
             val config = Yaml.default.decodeFromString(BenzingaConfig.serializer(), yamlContent)
             
-            // Override with environment variables if present
+            // Always load API key from environment variables for security
+            val apiKey = System.getenv("BENZINGA_API_KEY") 
+                ?: throw IllegalStateException("BENZINGA_API_KEY environment variable is required")
+            
             config.copy(
-                apiKey = System.getenv("BENZINGA_API_KEY") ?: config.apiKey,
+                apiKey = apiKey,
                 focusStocks = System.getenv("FOCUS_STOCKS")?.split(",")?.map { it.trim() } ?: config.focusStocks
             )
         } catch (e: Exception) {
